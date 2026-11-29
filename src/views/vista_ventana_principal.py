@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from vista_agendar import contruir_vista_agendar
 ctk.set_appearance_mode("light") #para que el fondo de la ventana no tome el modo oscuro de Windows).
 
 ventana = ctk.CTk()
@@ -157,23 +158,53 @@ lbl_num_pacientes = crear_tarjeta_contadora(1, "👥", "#ECFDF5", "#10B981", "Pa
 lbl_num_terapeutas = crear_tarjeta_contadora(2, "🩺", "#F5F3FF", "#8B5CF6", "Terapeutas activos", (8, 0))
 
 
+# CONTENEDOR DE VISTAS DINÁMICAS
+contenedor_vistas = ctk.CTkFrame(area_derecha, fg_color="transparent")
+contenedor_vistas.pack(fill="both", expand=True, padx=30, pady=(0, 30))
 
-#funcion que actualiza la apariencia del menú lateral y los textos del encabezado al cambiar de vista
-def seleccionar_boton(boton_activo, nuevo_titulo, nuevo_subtitulo):
-    # Restablece el estilo por defecto (fondo transparente y texto claro) en todos los botones del menú
+# Creamos un marco independiente para cada sección
+vista_agendar = contruir_vista_agendar(contenedor_vistas,al_ir_a_registros=lambda: seleccionar_boton(btn_registros,
+    "Registro de pacientes y terapeutas","Mantén actualizado el directorio de atención de la IPS.",vista_registros))
+vista_agendar.pack(fill="both", expand=True)  # Arranca visible por defecto
+
+vista_cronograma = ctk.CTkFrame(contenedor_vistas, fg_color="transparent")
+vista_registros = ctk.CTkFrame(contenedor_vistas, fg_color="transparent")
+
+# Función que actualiza el menú lateral, los textos del encabezado y la vista visible
+def seleccionar_boton(boton_activo, nuevo_titulo, nuevo_subtitulo, vista_activa):
+    # Restablece el estilo por defecto en todos los botones del menú
     for btn in [btn_agendar, btn_cronograma, btn_registros]:
-        btn.configure(fg_color = "transparent", text_color = "#CBD5E1")
-    # Resalta únicamente el botón que fue presionado con fondo más claro y texto blanco
-    boton_activo.configure(fg_color = "#334155", text_color = "#FFFFFF")
+        btn.configure(fg_color="transparent", text_color="#CBD5E1")
+    
+    # Resalta únicamente el botón presionado
+    boton_activo.configure(fg_color="#334155", text_color="#FFFFFF")
 
-    # Actualiza el título principal y el subtítulo del panel derecho según la sección elegida
+    # Actualiza el título y subtítulo del panel derecho
     lbl_titulo_vista.configure(text=nuevo_titulo)
     lbl_subtitulo_vista.configure(text=nuevo_subtitulo)
 
-# Asigna el evento de clic (command) a cada botón usando lambda para enviar sus parámetros específicos
-btn_agendar.configure(command=lambda: seleccionar_boton(btn_agendar,"Agendar cita", "Coordina las terapias de tus pacientes de forma clara y sin conflictos de horario.") )
-btn_cronograma.configure(command=lambda: seleccionar_boton(btn_cronograma, "Cronograma por paciente", "Consulta e imprime el plan semanal de terapias de un paciente.") )
-btn_registros.configure(command=lambda: seleccionar_boton(btn_registros, "Registro de pacientes y terapeutas", "Mantén actualizado el directorio de atención de la IPS.") )
+    # Oculta todas las vistas y muestra únicamente la que corresponde
+    for vista in [vista_agendar, vista_cronograma, vista_registros]:
+        vista.pack_forget()
+    vista_activa.pack(fill="both", expand=True)
 
 
-ventana.mainloop() 
+# Asigna el evento de clic a cada botón pasando también su vista correspondiente
+btn_agendar.configure(command=lambda: seleccionar_boton( btn_agendar,
+    "Agendar cita",
+    "Coordina las terapias de tus pacientes de forma clara y sin conflictos de horario.",
+    vista_agendar
+))
+btn_cronograma.configure(command=lambda: seleccionar_boton( btn_cronograma,
+    "Cronograma por paciente",
+    "Consulta e imprime el plan semanal de terapias de un paciente.",
+    vista_cronograma
+))
+btn_registros.configure(command=lambda: seleccionar_boton( btn_registros,
+    "Registro de pacientes y terapeutas",
+    "Mantén actualizado el directorio de atención de la IPS.",
+    vista_registros
+))
+
+
+ventana.mainloop()
