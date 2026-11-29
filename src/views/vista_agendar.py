@@ -139,7 +139,101 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
     hover_color = "#1D4ED8", text_color = "#FFFFFF", font = ("arial", 13, "bold"))
     btn_guardar_cita.pack(anchor="e", padx=25, pady=(0, 22))
 
+    # DISPONIBILIDAD DEL TERAPEUTA
+    tarjeta_disponibilidad = ctk.CTkFrame(vista, fg_color="#FFFFFF", corner_radius=12, border_width=1, border_color="#E2E8F0")
+    tarjeta_disponibilidad.pack(fill="x", pady=(0, 14))
 
+    # Contenedor horizontal para título a la izquierda y pastilla a la derecha
+    cabecera_disp = ctk.CTkFrame(tarjeta_disponibilidad, fg_color="transparent")
+    cabecera_disp.pack(fill="x", padx=25, pady=(20, 18))
+
+    # cabecera con titulo
+    texto_disp = ctk.CTkFrame(cabecera_disp, fg_color="transparent")
+    texto_disp.pack(side="left")
+
+    titulo_disp = ctk.CTkLabel(texto_disp, text="Disponibilidad del terapeuta", font=("arial", 16, "bold"), text_color="#0F172A")
+    titulo_disp.pack(anchor="w", pady=(0, 2))
+
+    subtitulo_disp = ctk.CTkLabel(texto_disp, text = "Bloques para el terapeuta y la fecha seleccionados. Los horarios ocupados muestran el paciente asignado.", font = ("arial", 12), text_color = "#64748B")
+    subtitulo_disp.pack(anchor="w")
+
+    # recuadro lunes-viernes
+    pastilla_disp = ctk.CTkFrame(cabecera_disp, fg_color = "#ECFDF5", corner_radius = 12)
+    pastilla_disp.pack(side = "right", anchor = "n")
+
+    lbl_pastilla_disp = ctk.CTkLabel(pastilla_disp, text = "Lunes a viernes", font = ("arial", 11, "bold"),text_color = "#0F766E")
+    lbl_pastilla_disp.pack(padx=12, pady=4)
+
+    # Contenedor donde irá el mensaje inicial 
+    contenedor_bloques_disp = ctk.CTkFrame(tarjeta_disponibilidad, fg_color = "transparent")
+    contenedor_bloques_disp.pack(fill = "x", padx = 25, pady = (6, 24))
+
+    lbl_mensaje_disp = ctk.CTkLabel(contenedor_bloques_disp, text = "Selecciona un terapeuta y una fecha para ver sus horarios.", font = ("arial", 12), text_color = "#64748B")
+    lbl_mensaje_disp.pack(anchor="w")
+
+    BLOQUES_HORARIOS = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM", "2:00 PM", "3:00 PM", "4:00 PM"]
+    DIAS_ES = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+    MESES_ES = ["", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+
+    def actualizar_disponibilidad(horarios_ocupados=None):
+        if horarios_ocupados is None:
+            horarios_ocupados = {}
+
+        # Actualiza la etiqueta debajo del calendario con la fecha en texto largo
+        fecha_obj = campo_fecha.selection_get()
+        if fecha_obj:
+            dia_semana = DIAS_ES[fecha_obj.weekday()]
+            mes_nombre = MESES_ES[fecha_obj.month]
+            lbl_ayuda_fecha.configure(text=f"Fecha seleccionada: {dia_semana}, {fecha_obj.day} de {mes_nombre} de {fecha_obj.year}")
+
+        # Limpia el contenedor de disponibilidad antes de redibujar
+        for widget in contenedor_bloques_disp.winfo_children():
+            widget.destroy()
+
+        terapeuta = desplegable_terapeuta.get()
+        estados_vacios = ["Primero escoge una especialidad","Selecciona un terapeuta","No hay terapeutas disponible","No hay terapeutas disponibles" ]
+
+        if terapeuta in estados_vacios:
+            lbl_vacio = ctk.CTkLabel(contenedor_bloques_disp, text = "Selecciona un terapeuta y una fecha para ver sus horarios.", font = ("arial", 12), text_color = "#64748B")
+            lbl_vacio.pack(anchor="w")
+
+            return
+
+        # Dibuja la cuadrícula de 4 columnas con los bloques horarios
+        grid_bloques = ctk.CTkFrame(contenedor_bloques_disp, fg_color="transparent")
+        grid_bloques.pack(fill="x")
+        grid_bloques.grid_columnconfigure((0, 1, 2, 3), weight=1, uniform="bloques_hora")
+
+        for idx, hora in enumerate(BLOQUES_HORARIOS):
+            fila = idx // 4
+            col = idx % 4
+            paciente_asignado = horarios_ocupados.get(hora)
+
+            if paciente_asignado:
+                fondo, borde, color_estado = "#FEF2F2", "#FECACA", "#DC2626"
+                texto_estado = f"• {paciente_asignado}"
+            else:
+                fondo, borde, color_estado = "#F0FDF4", "#DCFCE7", "#16A34A"
+                texto_estado = "• Disponible"
+
+            tarjeta_hora = ctk.CTkFrame(grid_bloques, fg_color = fondo, corner_radius = 10, border_width = 1, border_color = borde)
+            tarjeta_hora.grid(
+                row = fila, column = col, padx = (0 if col == 0 else 6, 0 if col == 3 else 6),pady=(0, 10),sticky = "ew")
+
+            lbl_h = ctk.CTkLabel(tarjeta_hora, text=hora, font=("arial", 13, "bold"), text_color="#0F172A")
+            lbl_h.pack(anchor="w", padx=14, pady=(12, 2))
+
+            lbl_est = ctk.CTkLabel(tarjeta_hora, text=texto_estado, font=("arial", 11, "bold"), text_color=color_estado)
+            lbl_est.pack(anchor="w", padx=14, pady=(0, 12))
+
+    # Conecta los cambios de terapeuta y fecha con la actualización visual
+    desplegable_terapeuta.configure(command=lambda _: actualizar_disponibilidad())
+    campo_fecha.bind("<<CalendarSelected>>", lambda _: actualizar_disponibilidad())
+
+    # NOTA AL PIE DE LA VISTA
+    lbl_pie_agendar = ctk.CTkLabel(vista, text = "El sistema comprueba automáticamente los cruces del paciente y del terapeuta. Las citas antiguas sin fecha específica se consideran semanales.",
+    font = ("arial", 11), text_color = "#64748B")
+    lbl_pie_agendar.pack(anchor = "w", pady = (0, 10))
 
     return vista
 
