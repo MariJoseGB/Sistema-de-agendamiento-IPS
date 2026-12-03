@@ -1,5 +1,6 @@
 import customtkinter as ctk
 from vista_agendar import contruir_vista_agendar
+from vista_cronograma import contruir_vista_cronograma
 ctk.set_appearance_mode("light") #para que el fondo de la ventana no tome el modo oscuro de Windows).
 
 ventana = ctk.CTk()
@@ -51,17 +52,17 @@ seccion.pack(anchor = "w", padx = 24, pady = (0,8))
 
 # BOTONES
 #Boton 1: agendar cita, arranca activo
-btn_agendar = ctk.CTkButton(barra_lateral, text = "📅 Agendar cita", height = 42, corner_radius = 10, fg_color = "#334155",
+btn_agendar = ctk.CTkButton(barra_lateral, text = " 📅 Agendar cita", height = 42, corner_radius = 10, fg_color = "#334155", anchor="w",
 hover_color = "#334155", text_color = "#FFFFFF", font = ("arial", 13, "bold"))
 btn_agendar.pack(fill = "x", padx = 14, pady = 3)
 
 #Boton 2: cronograma
-btn_cronograma = ctk.CTkButton(barra_lateral, text = "📅 Cronograma por paciente", height = 42, corner_radius = 10, fg_color = "transparent",
+btn_cronograma = ctk.CTkButton(barra_lateral, text = " 📅 Cronograma por paciente", height = 42, corner_radius = 10, fg_color = "transparent", anchor="w",
 hover_color = "#334155", text_color = "#CBD5E1", font = ("arial", 13, "bold"))
 btn_cronograma.pack(fill = "x", padx = 14, pady = 3)
 
 #Boton 3: Registros
-btn_registros = ctk.CTkButton(barra_lateral, text = "👥  Registros", height = 42, corner_radius = 10, fg_color = "transparent",
+btn_registros = ctk.CTkButton(barra_lateral, text = " 👥  Registros", height = 42, corner_radius = 10, fg_color = "transparent", anchor="w",
 hover_color = "#334155", text_color = "#CBD5E1", font = ("arial", 13, "bold"))
 btn_registros.pack(fill = "x", padx = 14, pady = 3)
 
@@ -167,7 +168,8 @@ vista_agendar = contruir_vista_agendar(contenedor_vistas,al_ir_a_registros=lambd
     "Registro de pacientes y terapeutas","Mantén actualizado el directorio de atención de la IPS.",vista_registros))
 vista_agendar.pack(fill="both", expand=True)  # Arranca visible por defecto
 
-vista_cronograma = ctk.CTkFrame(contenedor_vistas, fg_color="transparent")
+vista_cronograma = contruir_vista_cronograma(contenedor_vistas,al_ir_a_registros=lambda: seleccionar_boton(btn_registros,
+    "Cronograma de pacientes","Mantén actualizado el directorio de atención de la IPS.",vista_registros))
 vista_registros = ctk.CTkFrame(contenedor_vistas, fg_color="transparent")
 
 # Función que actualiza el menú lateral, los textos del encabezado y la vista visible
