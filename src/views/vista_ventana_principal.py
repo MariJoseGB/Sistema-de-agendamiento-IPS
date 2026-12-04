@@ -1,6 +1,9 @@
 import customtkinter as ctk
 from src.views.vista_agendar import contruir_vista_agendar
 from src.views.vista_cronograma import contruir_vista_cronograma
+from src.agenda import leer_citas
+from src.pacientes import leer_pacientes
+from src.terapeutas import leer_terapeutas
 
 def iniciar_ventana_principal():
     ctk.set_appearance_mode("light") #para que el fondo de la ventana no tome el modo oscuro de Windows).
@@ -160,6 +163,14 @@ def iniciar_ventana_principal():
     lbl_num_pacientes = crear_tarjeta_contadora(1, "👥", "#ECFDF5", "#10B981", "Pacientes registrados", (8, 8))
     lbl_num_terapeutas = crear_tarjeta_contadora(2, "🩺", "#F5F3FF", "#8B5CF6", "Terapeutas activos", (8, 0))
 
+    def actualizar_numeros():
+        total_citas = len(leer_citas())
+        total_pacientes = len(leer_pacientes())
+        total_terapeutas = len(leer_terapeutas())
+        
+        lbl_num_citas.configure(text=total_citas)
+        lbl_num_pacientes.configure(text=total_pacientes)
+        lbl_num_terapeutas.configure(text=total_terapeutas)
 
     # CONTENEDOR DE VISTAS DINÁMICAS
     contenedor_vistas = ctk.CTkFrame(area_derecha, fg_color="transparent")
@@ -176,6 +187,9 @@ def iniciar_ventana_principal():
 
     # Función que actualiza el menú lateral, los textos del encabezado y la vista visible
     def seleccionar_boton(boton_activo, nuevo_titulo, nuevo_subtitulo, vista_activa):
+        
+        actualizar_numeros()
+        
         # Restablece el estilo por defecto en todos los botones del menú
         for btn in [btn_agendar, btn_cronograma, btn_registros]:
             btn.configure(fg_color="transparent", text_color="#CBD5E1")
@@ -209,6 +223,6 @@ def iniciar_ventana_principal():
         "Mantén actualizado el directorio de atención de la IPS.",
         vista_registros
     ))
-
+    actualizar_numeros()
 
     ventana.mainloop()
