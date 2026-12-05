@@ -7,31 +7,27 @@ lista_pacientes = {
     "daniel": {
         "codigo": "pac-002",
         "EPS": "BIENESTAR",
-        "especialidad": "fonoaudioogia",
-        "terapeuta": "lic. daniel",
-        "dia": "viernes, 25 de diciembre de 2026",
-        "hora": "9:00 am",
+        "citas": [
+            {
+                "especialidad": "fonoaudiologia",
+                "terapeuta": "lic. daniel",
+                "dia": "viernes, 25 de diciembre de 2026",
+                "hora": "9:00 am",
+            },
+            {
+                "especialidad": "fonoaudiologia",
+                "terapeuta": "lic. daniel",
+                "dia": "viernes, 25 de diciembre de 2026",
+                "hora": "11:00 am",
+            },
+        ],
     },
-    "sofia": {
-        "codigo": "pac-003",
-        "EPS": "SURA",
-        "especialidad": "fisioterapia",
-        "terapeuta": "lic. camila",
-        "dia": "lunes, 28 de diciembre de 2026",
-        "hora": "10:30 am",
-    },
-    "mateo": {
-        "codigo": "pac-004",
-        "EPS": "SANITAS",
-        "especialidad": "terapia ocupacional",
-        "terapeuta": "lic. andres",
-        "dia": "martes, 29 de diciembre de 2026",
-        "hora": "2:00 pm",
-    },
+    # ... repite esa estructura de "citas": [ {...} ] en sofia y mateo
 }
 
 
 def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None): 
+    
     #marco principal de la vista con barra de desplazamiento
     vista = ctk.CTkFrame(contenedor_padre, fg_color = "#F8FAFC")
 
@@ -58,13 +54,7 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
     entrada_info = ctk.CTkEntry(cuadricula_campos, placeholder_text="Escribe un nombre o códico interno", fg_color="transparent", width = 80, height = 40, corner_radius = 10)
     entrada_info.grid(row = 1, column = 0, padx = (0,0), pady = (0,5), sticky = "ew")
 
-    cuadricula_pacientes = ctk.CTkFrame(
-        cuadricula_campos,
-        fg_color="transparent",
-        border_width=1,
-        border_color="#E2E8F0",
-        corner_radius=10
-    )
+    cuadricula_pacientes = ctk.CTkFrame(cuadricula_campos, fg_color="transparent", border_width=1, border_color="#E2E8F0", corner_radius=10)
     cuadricula_pacientes.grid(row=2, column=0, padx=0, pady=(5, 15), sticky="ew")
     cuadricula_pacientes.grid_columnconfigure(0, weight=1)
 
@@ -75,41 +65,23 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
     total_pacientes = len(lista_pacientes)
 
     for indice, (clave, valor) in enumerate(lista_pacientes.items()):
-        contenedor_paciente = ctk.CTkFrame(
-            cuadricula_pacientes,
-            fg_color="transparent",
-            corner_radius=0,
-            cursor="hand2"
-        )
+        contenedor_paciente = ctk.CTkFrame(cuadricula_pacientes, fg_color="transparent", corner_radius=0, cursor="hand2")
         # Deja 2px en las puntas superior e inferior para que no tape la curva del borde redondeado
         pad_arriba = 6 if indice == 0 else 0
         pad_abajo = 6 if indice == total_pacientes - 1 else 0
         contenedor_paciente.grid(row=filas, column=0, padx=2, pady=(pad_arriba, pad_abajo), sticky="ew")
         contenedor_paciente.grid_columnconfigure(0, weight=1)
 
-        lbl_nombre = ctk.CTkLabel(
-            contenedor_paciente,
-            text=clave,
-            font=("arial", 14, "bold"),
-            height=18,
-            text_color="#0F172A",
-            anchor="w"
-        )
+        lbl_nombre = ctk.CTkLabel(contenedor_paciente, text=clave, font=("arial", 14, "bold"), height=18, text_color="#0F172A", anchor="w")
         lbl_nombre.grid(row=0, column=0, padx=16, pady=(10, 0), sticky="ew")
 
-        lbl_eps = ctk.CTkLabel(
-            contenedor_paciente,
-            text=f"{valor["codigo"]} ° {valor["EPS"]}",
-            font=("arial", 10),
-            height=18,
-            text_color="#6B7180",
-            anchor="w"
-        )
+        lbl_eps = ctk.CTkLabel(contenedor_paciente, text=f"{valor["codigo"]} ° {valor["EPS"]}",
+        font=("arial", 10), height=18, text_color="#6B7180", anchor="w")
         lbl_eps.grid(row=1, column=0, padx=16, pady=(2, 10), sticky="ew")
 
         filas += 1
 
-        # linea dibisora
+        # linea divisoria
         if indice < total_pacientes - 1:
             separador = ctk.CTkFrame(cuadricula_pacientes, height=1, fg_color="#E2E8F0", corner_radius=0)
             separador.grid(row=filas, column=0, padx=1, sticky="ew")
@@ -141,12 +113,12 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
 
     encabezado = ctk.CTkFrame(
         contenido_muestra,
-        fg_color="lightblue",
+        fg_color="#F1F5F9",
         corner_radius=11
     )
     encabezado.pack(fill="x", padx=1, pady=(1, 0))
 
-    parche_recto = ctk.CTkFrame(encabezado, fg_color="lightblue", corner_radius=0, height=11)
+    parche_recto = ctk.CTkFrame(encabezado, fg_color="#F1F5F9", corner_radius=0, height=11)
     parche_recto.place(relx=0, rely=1.0, relwidth=1.0, anchor="sw")
 
     titulo_formulario = ctk.CTkLabel(
@@ -199,7 +171,7 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
     cuadricula_campos_mini.grid(row=2, column=0, columnspan=5, sticky="ew", pady=(10, 0))
     cuadricula_campos_mini.grid_columnconfigure((0), weight=1)
     
-    cuadricula_campos_mini_title = ctk.CTkFrame(cuadricula_campos_mini, fg_color="lightblue")
+    cuadricula_campos_mini_title = ctk.CTkFrame(cuadricula_campos_mini, fg_color="#F1F5F9")
     cuadricula_campos_mini_title.grid(row=2, column=0, columnspan=5, sticky="ew", pady=(0, 0))
     cuadricula_campos_mini_title.grid_columnconfigure((0, 1, 2, 3, 4), weight=1, uniform="cols_tabla")
     

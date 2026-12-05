@@ -11,7 +11,7 @@ ventana.grid_rowconfigure(0, weight = 1) #para que la fila 0 ocupe todo el alto
 ventana.grid_columnconfigure(0, weight = 0) # columna izquierda fija
 ventana.grid_columnconfigure(1, weight = 1) #columna derecha flexible
 
-#PANEL IZQUIEROD
+#PANEL IZQUIERDO
 barra_lateral = ctk.CTkFrame(ventana, width = 250, corner_radius = 0, fg_color = "#1E293B" )
 barra_lateral.pack_propagate(False) # no se encoje aunque este vacio
 barra_lateral.grid(row = 0 , column = 0, sticky = "nsew") # row: fila, column: columna, sticky:pegar/estirar, nsew: todos los lados a la vez
