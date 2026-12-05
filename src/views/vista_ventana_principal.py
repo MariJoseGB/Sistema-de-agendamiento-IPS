@@ -1,212 +1,235 @@
 import customtkinter as ctk
-from vista_agendar import contruir_vista_agendar
-from vista_cronograma import contruir_vista_cronograma
-ctk.set_appearance_mode("light") #para que el fondo de la ventana no tome el modo oscuro de Windows).
+from src.views.vista_agendar import contruir_vista_agendar
+from src.views.vista_cronograma import contruir_vista_cronograma
+from src.agenda import leer_citas
+from src.pacientes import leer_pacientes
+from src.terapeutas import leer_terapeutas
 
-ventana = ctk.CTk()
+def iniciar_ventana_principal():
+    ctk.set_appearance_mode("light") #para que el fondo de la ventana no tome el modo oscuro de Windows).
 
-ventana.title("IPS Rehabilitacion")
-ventana.geometry("1200x750")
-ventana.grid_rowconfigure(0, weight = 1) #para que la fila 0 ocupe todo el alto
-ventana.grid_columnconfigure(0, weight = 0) # columna izquierda fija
-ventana.grid_columnconfigure(1, weight = 1) #columna derecha flexible
+    ventana = ctk.CTk()
 
+<<<<<<< HEAD
 #PANEL IZQUIERDO
 barra_lateral = ctk.CTkFrame(ventana, width = 250, corner_radius = 0, fg_color = "#1E293B" )
 barra_lateral.pack_propagate(False) # no se encoje aunque este vacio
 barra_lateral.grid(row = 0 , column = 0, sticky = "nsew") # row: fila, column: columna, sticky:pegar/estirar, nsew: todos los lados a la vez
+=======
+    ventana.title("IPS Rehabilitacion")
+    ventana.geometry("1200x750")
+    ventana.grid_rowconfigure(0, weight = 1) #para que la fila 0 ocupe todo el alto
+    ventana.grid_columnconfigure(0, weight = 0) # columna izquierda fija
+    ventana.grid_columnconfigure(1, weight = 1) #columna derecha flexible
+>>>>>>> origin/hermis
 
-#encabezado del logo
-encabezado_logo = ctk.CTkFrame(barra_lateral, fg_color = "transparent")
-encabezado_logo.pack(fill = "x", padx = 20, pady = (24,30))
+    #PANEL IZQUIEROD
+    barra_lateral = ctk.CTkFrame(ventana, width = 250, corner_radius = 0, fg_color = "#1E293B" )
+    barra_lateral.pack_propagate(False) # no se encoje aunque este vacio
+    barra_lateral.grid(row = 0 , column = 0, sticky = "nsew") # row: fila, column: columna, sticky:pegar/estirar, nsew: todos los lados a la vez
 
-# logo: mas adelante se podrian agregar las funciones para que el usuario lo personalize
-icon = ctk.CTkFrame(encabezado_logo, width = 38, height = 38, corner_radius = 10, fg_color = "#34D399")
-icon.pack(side = "left") # lo coloca al al lado izquierdo del encabezado
-icon.pack_propagate(False) #para que no pierda las dimensiones 38x38 al meter el icono adentro
+    #encabezado del logo
+    encabezado_logo = ctk.CTkFrame(barra_lateral, fg_color = "transparent")
+    encabezado_logo.pack(fill = "x", padx = 20, pady = (24,30))
 
-etiqueta_icono = ctk.CTkLabel(icon, text = "♡", text_color = "#FFFFFF", font = ("arial", 22, "bold"))
-etiqueta_icono.pack(expand = True) 
-# expand=True: ocupa todo el espacio sobrante del cuadrito padre (icon) para centrar el ícono vertical y horizontalmente
+    # logo: mas adelante se podrian agregar las funciones para que el usuario lo personalize
+    icon = ctk.CTkFrame(encabezado_logo, width = 38, height = 38, corner_radius = 10, fg_color = "#34D399")
+    icon.pack(side = "left") # lo coloca al al lado izquierdo del encabezado
+    icon.pack_propagate(False) #para que no pierda las dimensiones 38x38 al meter el icono adentro
 
-# Textos al lado del icono
-contenedor_titulo_logo = ctk.CTkFrame(encabezado_logo, fg_color = "transparent")
-contenedor_titulo_logo.pack(side = "left", padx = (12,0))
+    etiqueta_icono = ctk.CTkLabel(icon, text = "♡", text_color = "#FFFFFF", font = ("arial", 22, "bold"))
+    etiqueta_icono.pack(expand = True) 
+    # expand=True: ocupa todo el espacio sobrante del cuadrito padre (icon) para centrar el ícono vertical y horizontalmente
 
-#Titulo IPS
-titulo_ips = ctk.CTkLabel(contenedor_titulo_logo, text = "IPS REHABILITACION",text_color = "#FFFFFF", font = ("arial",14, "bold" ))
-titulo_ips.pack(anchor = "w")
+    # Textos al lado del icono
+    contenedor_titulo_logo = ctk.CTkFrame(encabezado_logo, fg_color = "transparent")
+    contenedor_titulo_logo.pack(side = "left", padx = (12,0))
 
-#subtitulo IPS
-subtitulo_ips = ctk.CTkLabel(contenedor_titulo_logo, text = "GESTION CLINICA", text_color = "#94A3B8", font = ("arial",10 ,"bold"))
-subtitulo_ips.pack(anchor = "w")
+    #Titulo IPS
+    titulo_ips = ctk.CTkLabel(contenedor_titulo_logo, text = "IPS REHABILITACION",text_color = "#FFFFFF", font = ("arial",14, "bold" ))
+    titulo_ips.pack(anchor = "w")
 
-#linea divisoria
-linea_divisoria = ctk.CTkFrame(barra_lateral, height = 2, corner_radius = 0, fg_color = "#334155")
-linea_divisoria.pack(fill = "x", padx = 20, pady = (0,20))
-linea_divisoria.pack_propagate(False)
+    #subtitulo IPS
+    subtitulo_ips = ctk.CTkLabel(contenedor_titulo_logo, text = "GESTION CLINICA", text_color = "#94A3B8", font = ("arial",10 ,"bold"))
+    subtitulo_ips.pack(anchor = "w")
 
-#Etiqueta de seccion
-seccion = ctk.CTkLabel(barra_lateral, text = "MENU PRINCIPAL", text_color = "#64748B", font = ("arial",10 ,"bold"))
-seccion.pack(anchor = "w", padx = 24, pady = (0,8))
+    #linea divisoria
+    linea_divisoria = ctk.CTkFrame(barra_lateral, height = 2, corner_radius = 0, fg_color = "#334155")
+    linea_divisoria.pack(fill = "x", padx = 20, pady = (0,20))
+    linea_divisoria.pack_propagate(False)
 
-# BOTONES
-#Boton 1: agendar cita, arranca activo
-btn_agendar = ctk.CTkButton(barra_lateral, text = " 📅 Agendar cita", height = 42, corner_radius = 10, fg_color = "#334155", anchor="w",
-hover_color = "#334155", text_color = "#FFFFFF", font = ("arial", 13, "bold"))
-btn_agendar.pack(fill = "x", padx = 14, pady = 3)
+    #Etiqueta de seccion
+    seccion = ctk.CTkLabel(barra_lateral, text = "MENU PRINCIPAL", text_color = "#64748B", font = ("arial",10 ,"bold"))
+    seccion.pack(anchor = "w", padx = 24, pady = (0,8))
 
-#Boton 2: cronograma
-btn_cronograma = ctk.CTkButton(barra_lateral, text = " 📅 Cronograma por paciente", height = 42, corner_radius = 10, fg_color = "transparent", anchor="w",
-hover_color = "#334155", text_color = "#CBD5E1", font = ("arial", 13, "bold"))
-btn_cronograma.pack(fill = "x", padx = 14, pady = 3)
+    # BOTONES
+    #Boton 1: agendar cita, arranca activo
+    btn_agendar = ctk.CTkButton(barra_lateral, text = " 📅 Agendar cita", height = 42, corner_radius = 10, fg_color = "#334155", anchor="w",
+    hover_color = "#334155", text_color = "#FFFFFF", font = ("arial", 13, "bold"))
+    btn_agendar.pack(fill = "x", padx = 14, pady = 3)
 
-#Boton 3: Registros
-btn_registros = ctk.CTkButton(barra_lateral, text = " 👥  Registros", height = 42, corner_radius = 10, fg_color = "transparent", anchor="w",
-hover_color = "#334155", text_color = "#CBD5E1", font = ("arial", 13, "bold"))
-btn_registros.pack(fill = "x", padx = 14, pady = 3)
+    #Boton 2: cronograma
+    btn_cronograma = ctk.CTkButton(barra_lateral, text = " 📅 Cronograma por paciente", height = 42, corner_radius = 10, fg_color = "transparent", anchor="w",
+    hover_color = "#334155", text_color = "#CBD5E1", font = ("arial", 13, "bold"))
+    btn_cronograma.pack(fill = "x", padx = 14, pady = 3)
 
-# Pie de barra (al fondo)
-pie_barra = ctk.CTkFrame(barra_lateral, fg_color="transparent")
-pie_barra.pack(side="bottom", fill="x", padx=20, pady=24)
+    #Boton 3: Registros
+    btn_registros = ctk.CTkButton(barra_lateral, text = " 👥  Registros", height = 42, corner_radius = 10, fg_color = "transparent", anchor="w",
+    hover_color = "#334155", text_color = "#CBD5E1", font = ("arial", 13, "bold"))
+    btn_registros.pack(fill = "x", padx = 14, pady = 3)
 
-lbl_pie_titulo = ctk.CTkLabel(pie_barra, text="Panel administrativo", text_color="#FFFFFF", font=("arial", 11, "bold"))
-lbl_pie_titulo.pack(anchor="w")
+    # Pie de barra (al fondo)
+    pie_barra = ctk.CTkFrame(barra_lateral, fg_color="transparent")
+    pie_barra.pack(side="bottom", fill="x", padx=20, pady=24)
 
-lbl_pie_desc = ctk.CTkLabel(pie_barra, text = "Organiza la atención, sin cruces de horario.", text_color = "#94A3B8",
-font = ("arial", 11), wraplength = 200, justify = "left"
-)
-lbl_pie_desc.pack(anchor = "w", pady = (2, 0))
+    lbl_pie_titulo = ctk.CTkLabel(pie_barra, text="Panel administrativo", text_color="#FFFFFF", font=("arial", 11, "bold"))
+    lbl_pie_titulo.pack(anchor="w")
 
-#PANEL DERECHO
-area_derecha = ctk.CTkScrollableFrame(ventana, corner_radius = 0, fg_color = "#F8FAFC")
-area_derecha.grid(row = 0, column = 1, sticky = "nsew")
+    lbl_pie_desc = ctk.CTkLabel(pie_barra, text = "Organiza la atención, sin cruces de horario.", text_color = "#94A3B8",
+    font = ("arial", 11), wraplength = 200, justify = "left"
+    )
+    lbl_pie_desc.pack(anchor = "w", pady = (2, 0))
 
-#caja para titulo 
-barra_superior = ctk.CTkFrame(area_derecha, fg_color = "transparent")
-barra_superior.pack(fill = "x", padx = 30, pady = (20,12))
+    #PANEL DERECHO
+    area_derecha = ctk.CTkScrollableFrame(ventana, corner_radius = 0, fg_color = "#F8FAFC")
+    area_derecha.grid(row = 0, column = 1, sticky = "nsew")
 
-#titulo 
-titulo_barra_superior = ctk.CTkLabel(barra_superior, text = "SISTEMA AGENDAMIENTO / IPS REHABILITACION", text_color ="#64748B", font = ("arial",10, "bold"))
-titulo_barra_superior.pack(side = "left")
+    #caja para titulo 
+    barra_superior = ctk.CTkFrame(area_derecha, fg_color = "transparent")
+    barra_superior.pack(fill = "x", padx = 30, pady = (20,12))
 
-#etiqueta derecha uso interno
-etiquetaUso_interno = ctk.CTkFrame(barra_superior, fg_color="#FFFFFF", corner_radius = 16, border_width = 1, border_color = "#E2E8F0")
-etiquetaUso_interno.pack(side = "right")
+    #titulo 
+    titulo_barra_superior = ctk.CTkLabel(barra_superior, text = "SISTEMA AGENDAMIENTO / IPS REHABILITACION", text_color ="#64748B", font = ("arial",10, "bold"))
+    titulo_barra_superior.pack(side = "left")
 
-uso_interno = ctk.CTkLabel(etiquetaUso_interno, text = "🛡 Uso interno", text_color = "#475569", font = ("arial", 11, "bold"))
-uso_interno.pack(padx=12, pady=4)
+    #etiqueta derecha uso interno
+    etiquetaUso_interno = ctk.CTkFrame(barra_superior, fg_color="#FFFFFF", corner_radius = 16, border_width = 1, border_color = "#E2E8F0")
+    etiquetaUso_interno.pack(side = "right")
 
-#linea espaciadora
-linea_superior = ctk.CTkFrame(area_derecha, height=2, corner_radius=0, fg_color="#E2E8F0")
-linea_superior.pack(fill="x", padx=30, pady=(0, 22))
-linea_superior.pack_propagate(False)
+    uso_interno = ctk.CTkLabel(etiquetaUso_interno, text = "🛡 Uso interno", text_color = "#475569", font = ("arial", 11, "bold"))
+    uso_interno.pack(padx=12, pady=4)
 
-#TEXTOS DEL ENCABEZADO
-encabezado_vista = ctk.CTkFrame(area_derecha, fg_color = "transparent")
-encabezado_vista.pack(fill = "x", padx = 30, pady = (0,20))
+    #linea espaciadora
+    linea_superior = ctk.CTkFrame(area_derecha, height=2, corner_radius=0, fg_color="#E2E8F0")
+    linea_superior.pack(fill="x", padx=30, pady=(0, 22))
+    linea_superior.pack_propagate(False)
 
-#categoria vista agendar cita
-lbl_categoria = ctk.CTkLabel(encabezado_vista, text = "GESTION DE CITAS", text_color = "#10B981", font = ("arial", 11, "bold"))
-lbl_categoria.pack(anchor = "w")
+    #TEXTOS DEL ENCABEZADO
+    encabezado_vista = ctk.CTkFrame(area_derecha, fg_color = "transparent")
+    encabezado_vista.pack(fill = "x", padx = 30, pady = (0,20))
 
-#titulo vista agendar cita
-lbl_titulo_vista = ctk.CTkLabel(encabezado_vista, text = "Agendar cita", text_color = "#0F172A", font = ("arial",24, "bold"))
-lbl_titulo_vista.pack(anchor = "w", pady = (2,4))
+    #categoria vista agendar cita
+    lbl_categoria = ctk.CTkLabel(encabezado_vista, text = "GESTION DE CITAS", text_color = "#10B981", font = ("arial", 11, "bold"))
+    lbl_categoria.pack(anchor = "w")
 
-#subtitulo vista agendar cita
-lbl_subtitulo_vista = ctk.CTkLabel(encabezado_vista, text = "Coordina las terapias de tus pacientes de forma clara y sin conflictos de horario.",
-text_color = "#64748B", font = ("arial",13))
-lbl_subtitulo_vista.pack(anchor = "w")
+    #titulo vista agendar cita
+    lbl_titulo_vista = ctk.CTkLabel(encabezado_vista, text = "Agendar cita", text_color = "#0F172A", font = ("arial",24, "bold"))
+    lbl_titulo_vista.pack(anchor = "w", pady = (2,4))
 
-#TARJETAS CONTADORAS
-#contenedor
-fila_tarjetas = ctk.CTkFrame(area_derecha, fg_color = "transparent")
-fila_tarjetas.pack(fill = "x", padx = 30, pady = (0,24))
-fila_tarjetas.grid_columnconfigure((0, 1, 2), weight=1, uniform="tarjetas")
+    #subtitulo vista agendar cita
+    lbl_subtitulo_vista = ctk.CTkLabel(encabezado_vista, text = "Coordina las terapias de tus pacientes de forma clara y sin conflictos de horario.",
+    text_color = "#64748B", font = ("arial",13))
+    lbl_subtitulo_vista.pack(anchor = "w")
 
-def crear_tarjeta_contadora(columna, icono, color_icono, fondo_icono, descripcion, padx):
-    #Tarjeta blanca
-    tarjeta = ctk.CTkFrame(fila_tarjetas, fg_color = "#FFFFFF", corner_radius = 12, border_width = 1, border_color = "#E2E8F0")
-    tarjeta.grid(row=0, column=columna, padx= padx, sticky="ew")
+    #TARJETAS CONTADORAS
+    #contenedor
+    fila_tarjetas = ctk.CTkFrame(area_derecha, fg_color = "transparent")
+    fila_tarjetas.pack(fill = "x", padx = 30, pady = (0,24))
+    fila_tarjetas.grid_columnconfigure((0, 1, 2), weight=1, uniform="tarjetas")
 
-    cuerpo = ctk.CTkFrame(tarjeta, fg_color="transparent")
-    cuerpo.pack(fill="x", padx=20, pady=18)
+    def crear_tarjeta_contadora(columna, icono, color_icono, fondo_icono, descripcion, padx):
+        #Tarjeta blanca
+        tarjeta = ctk.CTkFrame(fila_tarjetas, fg_color = "#FFFFFF", corner_radius = 12, border_width = 1, border_color = "#E2E8F0")
+        tarjeta.grid(row=0, column=columna, padx= padx, sticky="ew")
 
-    # Cuadrito del ícono
-    caja_icono = ctk.CTkFrame(cuerpo, width=44, height=44, corner_radius=12, fg_color=fondo_icono)
-    caja_icono.pack(side="left")
-    caja_icono.pack_propagate(False)
+        cuerpo = ctk.CTkFrame(tarjeta, fg_color="transparent")
+        cuerpo.pack(fill="x", padx=20, pady=18)
 
-    lbl_ico = ctk.CTkLabel(caja_icono, text=icono, text_color=color_icono, font=("arial", 18, "bold"))
-    lbl_ico.pack(expand=True)
+        # Cuadrito del ícono
+        caja_icono = ctk.CTkFrame(cuerpo, width=44, height=44, corner_radius=12, fg_color=fondo_icono)
+        caja_icono.pack(side="left")
+        caja_icono.pack_propagate(False)
 
-    # Número y texto a la derecha del ícono
-    datos = ctk.CTkFrame(cuerpo, fg_color="transparent")
-    datos.pack(side="left", padx=(14, 0))
+        lbl_ico = ctk.CTkLabel(caja_icono, text=icono, text_color=color_icono, font=("arial", 18, "bold"))
+        lbl_ico.pack(expand=True)
 
-    lbl_numero = ctk.CTkLabel(datos, text="0", text_color="#0F172A", font=("arial", 22, "bold"))
-    lbl_numero.pack(anchor="w")
+        # Número y texto a la derecha del ícono
+        datos = ctk.CTkFrame(cuerpo, fg_color="transparent")
+        datos.pack(side="left", padx=(14, 0))
 
-    lbl_desc = ctk.CTkLabel(datos, text=descripcion, text_color="#64748B", font=("arial", 12))
-    lbl_desc.pack(anchor="w")
+        lbl_numero = ctk.CTkLabel(datos, text="0", text_color="#0F172A", font=("arial", 22, "bold"))
+        lbl_numero.pack(anchor="w")
 
-    # Devolvemos lbl_numero para actualizarlo desde la base de datos
-    return lbl_numero
+        lbl_desc = ctk.CTkLabel(datos, text=descripcion, text_color="#64748B", font=("arial", 12))
+        lbl_desc.pack(anchor="w")
 
-lbl_num_citas = crear_tarjeta_contadora(0, "📅", "#EFF6FF", "#3B82F6", "Citas programadas", (0, 8))
-lbl_num_pacientes = crear_tarjeta_contadora(1, "👥", "#ECFDF5", "#10B981", "Pacientes registrados", (8, 8))
-lbl_num_terapeutas = crear_tarjeta_contadora(2, "🩺", "#F5F3FF", "#8B5CF6", "Terapeutas activos", (8, 0))
+        # Devolvemos lbl_numero para actualizarlo desde la base de datos
+        return lbl_numero
 
+    lbl_num_citas = crear_tarjeta_contadora(0, "📅", "#EFF6FF", "#3B82F6", "Citas programadas", (0, 8))
+    lbl_num_pacientes = crear_tarjeta_contadora(1, "👥", "#ECFDF5", "#10B981", "Pacientes registrados", (8, 8))
+    lbl_num_terapeutas = crear_tarjeta_contadora(2, "🩺", "#F5F3FF", "#8B5CF6", "Terapeutas activos", (8, 0))
 
-# CONTENEDOR DE VISTAS DINÁMICAS
-contenedor_vistas = ctk.CTkFrame(area_derecha, fg_color="transparent")
-contenedor_vistas.pack(fill="both", expand=True, padx=30, pady=(0, 30))
+    def actualizar_numeros():
+        total_citas = len(leer_citas())
+        total_pacientes = len(leer_pacientes())
+        total_terapeutas = len(leer_terapeutas())
+        
+        lbl_num_citas.configure(text=total_citas)
+        lbl_num_pacientes.configure(text=total_pacientes)
+        lbl_num_terapeutas.configure(text=total_terapeutas)
 
-# Creamos un marco independiente para cada sección
-vista_agendar = contruir_vista_agendar(contenedor_vistas,al_ir_a_registros=lambda: seleccionar_boton(btn_registros,
-    "Registro de pacientes y terapeutas","Mantén actualizado el directorio de atención de la IPS.",vista_registros))
-vista_agendar.pack(fill="both", expand=True)  # Arranca visible por defecto
+    # CONTENEDOR DE VISTAS DINÁMICAS
+    contenedor_vistas = ctk.CTkFrame(area_derecha, fg_color="transparent")
+    contenedor_vistas.pack(fill="both", expand=True, padx=30, pady=(0, 30))
 
-vista_cronograma = contruir_vista_cronograma(contenedor_vistas,al_ir_a_registros=lambda: seleccionar_boton(btn_registros,
-    "Cronograma de pacientes","Mantén actualizado el directorio de atención de la IPS.",vista_registros))
-vista_registros = ctk.CTkFrame(contenedor_vistas, fg_color="transparent")
+    # Creamos un marco independiente para cada sección
+    vista_agendar = contruir_vista_agendar(contenedor_vistas,al_ir_a_registros=lambda: seleccionar_boton(btn_registros,
+        "Registro de pacientes y terapeutas","Mantén actualizado el directorio de atención de la IPS.",vista_registros))
+    vista_agendar.pack(fill="both", expand=True)  # Arranca visible por defecto
 
-# Función que actualiza el menú lateral, los textos del encabezado y la vista visible
-def seleccionar_boton(boton_activo, nuevo_titulo, nuevo_subtitulo, vista_activa):
-    # Restablece el estilo por defecto en todos los botones del menú
-    for btn in [btn_agendar, btn_cronograma, btn_registros]:
-        btn.configure(fg_color="transparent", text_color="#CBD5E1")
-    
-    # Resalta únicamente el botón presionado
-    boton_activo.configure(fg_color="#334155", text_color="#FFFFFF")
+    vista_cronograma = contruir_vista_cronograma(contenedor_vistas,al_ir_a_registros=lambda: seleccionar_boton(btn_registros,
+        "Cronograma de pacientes","Mantén actualizado el directorio de atención de la IPS.",vista_registros))
+    vista_registros = ctk.CTkFrame(contenedor_vistas, fg_color="transparent")
 
-    # Actualiza el título y subtítulo del panel derecho
-    lbl_titulo_vista.configure(text=nuevo_titulo)
-    lbl_subtitulo_vista.configure(text=nuevo_subtitulo)
+    # Función que actualiza el menú lateral, los textos del encabezado y la vista visible
+    def seleccionar_boton(boton_activo, nuevo_titulo, nuevo_subtitulo, vista_activa):
+        
+        actualizar_numeros()
+        
+        # Restablece el estilo por defecto en todos los botones del menú
+        for btn in [btn_agendar, btn_cronograma, btn_registros]:
+            btn.configure(fg_color="transparent", text_color="#CBD5E1")
+        
+        # Resalta únicamente el botón presionado
+        boton_activo.configure(fg_color="#334155", text_color="#FFFFFF")
 
-    # Oculta todas las vistas y muestra únicamente la que corresponde
-    for vista in [vista_agendar, vista_cronograma, vista_registros]:
-        vista.pack_forget()
-    vista_activa.pack(fill="both", expand=True)
+        # Actualiza el título y subtítulo del panel derecho
+        lbl_titulo_vista.configure(text=nuevo_titulo)
+        lbl_subtitulo_vista.configure(text=nuevo_subtitulo)
 
-
-# Asigna el evento de clic a cada botón pasando también su vista correspondiente
-btn_agendar.configure(command=lambda: seleccionar_boton( btn_agendar,
-    "Agendar cita",
-    "Coordina las terapias de tus pacientes de forma clara y sin conflictos de horario.",
-    vista_agendar
-))
-btn_cronograma.configure(command=lambda: seleccionar_boton( btn_cronograma,
-    "Cronograma por paciente",
-    "Consulta e imprime el plan semanal de terapias de un paciente.",
-    vista_cronograma
-))
-btn_registros.configure(command=lambda: seleccionar_boton( btn_registros,
-    "Registro de pacientes y terapeutas",
-    "Mantén actualizado el directorio de atención de la IPS.",
-    vista_registros
-))
+        # Oculta todas las vistas y muestra únicamente la que corresponde
+        for vista in [vista_agendar, vista_cronograma, vista_registros]:
+            vista.pack_forget()
+        vista_activa.pack(fill="both", expand=True)
 
 
-ventana.mainloop()
+    # Asigna el evento de clic a cada botón pasando también su vista correspondiente
+    btn_agendar.configure(command=lambda: seleccionar_boton( btn_agendar,
+        "Agendar cita",
+        "Coordina las terapias de tus pacientes de forma clara y sin conflictos de horario.",
+        vista_agendar
+    ))
+    btn_cronograma.configure(command=lambda: seleccionar_boton( btn_cronograma,
+        "Cronograma por paciente",
+        "Consulta e imprime el plan semanal de terapias de un paciente.",
+        vista_cronograma
+    ))
+    btn_registros.configure(command=lambda: seleccionar_boton( btn_registros,
+        "Registro de pacientes y terapeutas",
+        "Mantén actualizado el directorio de atención de la IPS.",
+        vista_registros
+    ))
+    actualizar_numeros()
+
+    ventana.mainloop()

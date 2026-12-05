@@ -1,9 +1,34 @@
 import customtkinter as ctk
+from tkinter import messagebox
 from tkcalendar import Calendar
+from src.pacientes import leer_pacientes
+from src.especialidades import leer_especialidades
+from src.terapeutas import leer_terapeutas
+from src.agenda import crear_citas, leer_citas
 
 #TODO: donde luego importaremos pacientes.py, terapeutas.py y agenda.py.
 
 def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guardar_cita = None): 
+                
+    def guardar_cita():
+        nombreg = desplegable_paciente.get()
+        
+        for i in lista_pacientes:
+            if i[0] == nombreg:
+                eps = i[2]
+        
+        especialidadg = desplegable_especialidad.get()
+        terapeutag = desplegable_terapeuta.get()
+        fechag = campo_fecha.selection_get()
+        horag = desplegable_hora.get()
+        
+        if nombreg == "Selecciona un paciente..." or horag == "Selecciona una hora" or especialidadg == "Selecciona una especialidad..." or terapeutag == "Selecciona un terapeuta":
+            messagebox.showwarning("Error", "Llene todos los campos")
+            return
+
+        print(f"{nombreg}, {eps}, {especialidadg}, {terapeutag}, {fechag}, {horag}")
+        crear_citas(nombreg, eps, especialidadg, terapeutag, fechag, horag)
+    
     #marco principal de la vista con barra de desplazamiento
     vista = ctk.CTkFrame(contenedor_padre, fg_color = "#F8FAFC")
 
@@ -33,11 +58,20 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
     fila_paciente.grid(row = 1, column = 0, padx = (0,10), pady = (0,15), sticky = "ew")
     fila_paciente.grid_columnconfigure(0, weight = 1)
 
+    lista_pacientes = leer_pacientes()
+    opciones_pacientes = []
+
+    for i in lista_pacientes:
+        opciones_pacientes.append(i[0])
+
     #desplebale paciente
-    desplegable_paciente = ctk.CTkOptionMenu(fila_paciente, values = ["selecciona un paciente..."], height = 40, corner_radius = 10,
+    desplegable_paciente = ctk.CTkOptionMenu(fila_paciente, values = opciones_pacientes, height = 40, corner_radius = 10,
     fg_color = "#F1F5F9", button_color = "#F1F5F9", button_hover_color = "#E2E8F0", text_color = "#0F172A", dropdown_fg_color = "#FFFFFF")
     # en values = ["selecciona un paciente"] cuando se conecten paciente.py y terapeutas.py, se remplaza por la lista cargada de .csv
     desplegable_paciente.grid(row = 0, column = 0, padx = (0,8), sticky = "ew")
+    
+    # Esto pone el texto inicial sin agregarlo como una opción seleccionable
+    desplegable_paciente.set("Selecciona un paciente...")
 
     boton_nuevo_paciente = ctk.CTkButton(fila_paciente, text = "+ Nuevo", width = 80, height = 40, corner_radius = 10, fg_color = "#ECFDF5",
     hover_color = "#D1FAE5", border_width = 1, border_color = "#D1FAE5", text_color = "#0F766E", font = ("arial", 12, "bold"), command = al_ir_a_registros)
@@ -47,11 +81,18 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
     etiqueta_especialidad = ctk.CTkLabel(cuadricula_campos, text = "especialidad", font = ("arial", 12, "bold"), text_color = "#0F172A")
     etiqueta_especialidad.grid(row = 0, column = 1, padx = (10,0), pady = (0,5), sticky = "w" )
 
+    lista_especialidades = leer_especialidades()
+    opciones_especialidades = []
+    
+    for i in lista_especialidades:
+        opciones_especialidades.append(i[1])
+    
     # desplegable especialidad
-    desplegable_especialidad = ctk.CTkOptionMenu(cuadricula_campos, values = ["selecciona una especialidad..."], height = 40, corner_radius = 10,
+    desplegable_especialidad = ctk.CTkOptionMenu(cuadricula_campos, values = opciones_especialidades, height = 40, corner_radius = 10,
     fg_color = "#F1F5F9", button_color = "#F1F5F9", button_hover_color = "#E2E8F0", text_color = "#0F172A", dropdown_fg_color = "#FFFFFF")
     #igualmete se conectara la base de datos 
     desplegable_especialidad.grid(row = 1, column = 1, padx = (10,0), pady = (0,15), sticky = "ew")
+    desplegable_especialidad.set("Selecciona una especialidad...")
 
     #fila 2: terapeuta
     etiqueta_terapeuta = ctk.CTkLabel(cuadricula_campos, text = "Terapeuta", font = ("arial", 12, "bold"), text_color = "#0F172A")
@@ -61,23 +102,40 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
 # state: controla si el menú se puede usar ("normal") o está bloqueado ("disabled")
 
     #desplegable terapeuta
-    desplegable_terapeuta = ctk.CTkOptionMenu(cuadricula_campos, values = ["Primero escoge una especialidad"], height = 40, corner_radius = 10, fg_color = "#F1F5F9",
+    desplegable_terapeuta = ctk.CTkOptionMenu(cuadricula_campos, values=["Selecciona un terapeuta"],height = 40, corner_radius = 10, fg_color = "#F1F5F9",
     button_color = "#F1F5F9", button_hover_color = "#E2E8F0", text_color = "#0F172A", dropdown_fg_color = "#FFFFFF", state = "disabled") 
     desplegable_terapeuta.grid(row = 3, column = 0, padx = (0,10), pady = (0,15), sticky = "ew")
+    desplegable_terapeuta.set("Primero escoge una especialidad")
+
+    lista_terapeutas = leer_terapeutas()
 
     #funcion que se ejecuta cada que el usuario cambia de especialidad
-    def al_cambiar_especialidad(especialidad_elegida):
+    def al_cambiar_especialidad(esp_elegida):
     #TODO: Conectar con terapeutas.py para traer la lista real desde terapeutas.csv
-        lista_terapeutas = []
 
-        if lista_terapeutas:
+        id_esp_elegida = None
+        opciones_terapeutas = []
+            
+        for j in lista_especialidades:
+            if j[1] == esp_elegida:
+                id_esp_elegida = j[0]
+                    
+        for i in lista_terapeutas:
+            if id_esp_elegida == i[2]:
+                opciones_terapeutas.append(i[1])
+
+        if opciones_terapeutas:
         # Si hay terapeutas, actualizamos las opciones (values) y activamos el menú (state="normal")
-            desplegable_terapeuta.configure(values = lista_terapeutas, state = "normal")
+            desplegable_terapeuta.configure(values = opciones_terapeutas, state = "normal")
             desplegable_terapeuta.set("Selecciona un terapeuta")
         else:
         # Si no hay terapeutas, dejamos el aviso y bloqueamos el menú (state="disabled")
             desplegable_terapeuta.configure(values = ["No hay terapeutas disponibles"], state = "disabled")
             desplegable_terapeuta.set("No hay terapeutas disponible")
+            
+        actualizar_disponibilidad()
+        desplegable_hora.configure(state="disabled")
+        desplegable_hora.set("Selecciona una hora")
 
     # Conectamos el desplegable de especialidad para que llame a la función al elegir una opción
     desplegable_especialidad.configure(command = al_cambiar_especialidad)
@@ -125,17 +183,17 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
     # desplegable seleccionar hora
 # Desplegable seleccionar hora (justo debajo de etiqueta_hora)
     horas_disponibles = [
-        "Selecciona una hora",
-        "08:00 AM", "09:00 AM", "10:00 AM", "11:00 AM",
-        "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"
+        "8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM",
+        "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM"
     ]
 
-    desplegable_hora = ctk.CTkOptionMenu(cuadricula_campos, values = horas_disponibles, height = 40, corner_radius = 10, fg_color = "#F1F5F9",
+    desplegable_hora = ctk.CTkOptionMenu(cuadricula_campos, values = horas_disponibles, height = 40, corner_radius = 10, fg_color = "#F1F5F9", state="disabled",
     button_color = "#F1F5F9", button_hover_color = "#E2E8F0", text_color = "#0F172A", dropdown_fg_color = "#FFFFFF")
     desplegable_hora.grid(row=9, column=0, padx=(0, 10), pady=(0, 10), sticky="ew")
+    desplegable_hora.set("Selecciona una hora")
 
     # BOTÓN GUARDAR CITA 
-    btn_guardar_cita = ctk.CTkButton(tarjeta_formulario, text = "📅  Guardar cita", width = 155, height = 42, corner_radius = 10, fg_color = "#2563EB",
+    btn_guardar_cita = ctk.CTkButton(tarjeta_formulario, text = "📅  Guardar cita", command=guardar_cita, width = 155, height = 42, corner_radius = 10, fg_color = "#2563EB",
     hover_color = "#1D4ED8", text_color = "#FFFFFF", font = ("arial", 13, "bold"))
     btn_guardar_cita.pack(anchor="e", padx=25, pady=(0, 22))
 
@@ -175,10 +233,31 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
     DIAS_ES = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
     MESES_ES = ["", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
-    def actualizar_disponibilidad(horarios_ocupados=None):
-        if horarios_ocupados is None:
-            horarios_ocupados = {}
-
+    def actualizar_disponibilidad(select_terapeuta=None):
+        
+        desplegable_hora.configure(state="normal")
+        
+        if select_terapeuta is None:
+            select_terapeuta = desplegable_terapeuta.get()
+        
+        select_fecha = campo_fecha.selection_get()
+        
+        lista_citas = leer_citas()
+        horarios_ocupados = {}
+        horarios_actualizados = []
+        
+        for i in horas_disponibles:
+            horarios_actualizados.append(i)
+        
+        for datos in lista_citas:
+            if datos[3] == select_terapeuta and datos[4] == str(select_fecha):
+                horarios_ocupados[datos[5]] = datos[0]
+                for i in horas_disponibles:
+                    if i == datos[5]:
+                        horarios_actualizados.remove(i)
+        
+        desplegable_hora.configure(values=horarios_actualizados)
+        
         # Actualiza la etiqueta debajo del calendario con la fecha en texto largo
         fecha_obj = campo_fecha.selection_get()
         if fecha_obj:
@@ -225,9 +304,10 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
 
             lbl_est = ctk.CTkLabel(tarjeta_hora, text=texto_estado, font=("arial", 11, "bold"), text_color=color_estado)
             lbl_est.pack(anchor="w", padx=14, pady=(0, 12))
+        desplegable_hora.set("Selecciona una hora")
 
     # Conecta los cambios de terapeuta y fecha con la actualización visual
-    desplegable_terapeuta.configure(command=lambda _: actualizar_disponibilidad())
+    desplegable_terapeuta.configure(command=actualizar_disponibilidad)
     campo_fecha.bind("<<CalendarSelected>>", lambda _: actualizar_disponibilidad())
 
     # NOTA AL PIE DE LA VISTA
