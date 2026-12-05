@@ -33,9 +33,17 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
     etiqueta_paciente = ctk.CTkLabel(cuadricula_campos, text = "Buscar paciente", font = ("arial", 12, "bold"), text_color = "#0F172A")
     etiqueta_paciente.grid(row = 0, column = 0, padx = (0,10), pady = (0,5), sticky = "w")
     
-    entrada_info = ctk.CTkEntry(cuadricula_campos, placeholder_text="Escribe un nombre o códico interno", fg_color="transparent", width = 80, height = 40, corner_radius = 10)
-    entrada_info.grid(row = 1, column = 0, padx = (0,0), pady = (0,5), sticky = "ew")
+    # 1. Cambia CTkComboBox por CTkEntry para poder escribir y filtrar
+    entrada_info = ctk.CTkEntry(
+        cuadricula_campos,
+        placeholder_text="Escribe un nombre o código interno",
+        fg_color="transparent",
+        height=40,
+        corner_radius=10
+    )
+    entrada_info.grid(row=1, column=0, padx=0, pady=(0, 5), sticky="ew")
 
+    # 2. Tu contenedor exactamente igual
     cuadricula_pacientes = ctk.CTkFrame(
         cuadricula_campos,
         fg_color="transparent",
@@ -46,60 +54,93 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
     cuadricula_pacientes.grid(row=2, column=0, padx=0, pady=(5, 15), sticky="ew")
     cuadricula_pacientes.grid_columnconfigure(0, weight=1)
 
-    filas = 0
-    total_pacientes = len(lista_pacientes)
+    # 3. Función que dibuja/filtra dentro de cuadricula_pacientes
+    def actualizar_lista_pacientes(event=None):
+        # Limpia lo que estaba dibujado antes
+        for widget in cuadricula_pacientes.winfo_children():
+            widget.destroy()
 
-    for indice, fila in enumerate(lista_pacientes[:3]):
-        
-        nombre = fila[0]
-        codigo = fila[1]
-        eps = fila[2]
-        
-        contenedor_paciente = ctk.CTkFrame(
-            cuadricula_pacientes,
-            fg_color="transparent",
-            corner_radius=0,
-            cursor="hand2"
-        )
-        # Deja 2px en las puntas superior e inferior para que no tape la curva del borde redondeado
-        pad_arriba = 6 if indice == 0 else 0
-        pad_abajo = 6 if indice == total_pacientes - 1 else 0
-        contenedor_paciente.grid(row=filas, column=0, padx=2, pady=(pad_arriba, pad_abajo), sticky="ew")
-        contenedor_paciente.grid_columnconfigure(0, weight=1)
+        texto_busqueda = entrada_info.get().strip().lower()
 
-        lbl_nombre = ctk.CTkLabel(
-            contenedor_paciente,
-            text=nombre,
-            font=("arial", 14, "bold"),
-            height=18,
-            text_color="#0F172A",
-            anchor="w"
-        )
-        lbl_nombre.grid(row=0, column=0, padx=16, pady=(10, 0), sticky="ew")
+        # Si hay texto escrito, filtra por nombre o código; si está vacío, usa todos
+        if texto_busqueda:
+            filtrados = [
+                p for p in lista_pacientes
+                if texto_busqueda in p[0].lower() or texto_busqueda in p[1].lower()
+            ]
+        else:
+            filtrados = lista_pacientes
 
-        lbl_eps = ctk.CTkLabel(
-            contenedor_paciente,
-            text=f"{codigo} ° {eps}",
-            font=("arial", 10),
-            height=18,
-            text_color="#6B7180",
-            anchor="w"
-        )
-        lbl_eps.grid(row=1, column=0, padx=16, pady=(2, 10), sticky="ew")
+        # Toma máximo 3 resultados (como ya lo tenías)
+        mostrados = filtrados[:3]
+        total_mostrados = len(mostrados)
 
-        filas += 1
+        # Si no hay coincidencias, muestra un aviso limpio dentro del mismo cuadro
+        if total_mostrados == 0:
+            lbl_vacio = ctk.CTkLabel(
+                cuadricula_pacientes,
+                text="No se encontraron pacientes",
+                font=("arial", 12),
+                text_color="#64748B"
+            )
+            lbl_vacio.grid(row=0, column=0, padx=16, pady=14, sticky="w")
+            return
 
-        # linea dibisora
-        if indice < total_pacientes - 1:
-            separador = ctk.CTkFrame(cuadricula_pacientes, height=1, fg_color="#E2E8F0", corner_radius=0)
-            separador.grid(row=filas, column=0, padx=1, sticky="ew")
+        filas = 0
+        for indice, fila in enumerate(mostrados):
+            nombre = fila[0]
+            codigo = fila[1]
+            eps = fila[2]
+
+            contenedor_paciente = ctk.CTkFrame(
+                cuadricula_pacientes,
+                fg_color="transparent",
+                corner_radius=0,
+                cursor="hand2"
+            )
+            # Corregido: usa total_mostrados para que el padding inferior aplique al último visible
+            pad_arriba = 6 if indice == 0 else 0
+            pad_abajo = 6 if indice == total_mostrados - 1 else 0
+            contenedor_paciente.grid(row=filas, column=0, padx=2, pady=(pad_arriba, pad_abajo), sticky="ew")
+            contenedor_paciente.grid_columnconfigure(0, weight=1)
+
+            lbl_nombre = ctk.CTkLabel(
+                contenedor_paciente,
+                text=nombre,
+                font=("arial", 14, "bold"),
+                height=18,
+                text_color="#0F172A",
+                anchor="w"
+            )
+            lbl_nombre.grid(row=0, column=0, padx=16, pady=(10, 0), sticky="ew")
+
+            lbl_eps = ctk.CTkLabel(
+                contenedor_paciente,
+                text=f"{codigo} ° {eps}",
+                font=("arial", 10),
+                height=18,
+                text_color="#6B7180",
+                anchor="w"
+            )
+            lbl_eps.grid(row=1, column=0, padx=16, pady=(2, 10), sticky="ew")
+
             filas += 1
 
-        for widget in (contenedor_paciente, lbl_nombre, lbl_eps):
-            widget.bind("<Button-1>", lambda event, c=lista_pacientes[indice]: al_seleccionar_paciente(c))
-            # Efecto hover opcional al pasar el ratón
-            widget.bind("<Enter>", lambda e, f=contenedor_paciente: f.configure(fg_color="#E2E8F0"))
-            widget.bind("<Leave>", lambda e, f=contenedor_paciente: f.configure(fg_color="transparent"))
+            # Línea divisora (solo entre elementos, no después del último)
+            if indice < total_mostrados - 1:
+                separador = ctk.CTkFrame(cuadricula_pacientes, height=1, fg_color="#E2E8F0", corner_radius=0)
+                separador.grid(row=filas, column=0, padx=1, sticky="ew")
+                filas += 1
+
+            # Importante: pasar c=fila (el paciente filtrado actual) y no lista_pacientes[indice]
+            for widget in (contenedor_paciente, lbl_nombre, lbl_eps):
+                widget.bind("<Button-1>", lambda event, c=fila: al_seleccionar_paciente(c))
+                widget.bind("<Enter>", lambda e, f=contenedor_paciente: f.configure(fg_color="#E2E8F0"))
+                widget.bind("<Leave>", lambda e, f=contenedor_paciente: f.configure(fg_color="transparent"))
+
+    # 4. Conecta el buscador al teclado y carga los primeros 3 al iniciar
+    entrada_info.bind("<KeyRelease>", actualizar_lista_pacientes)
+    actualizar_lista_pacientes()
 
     tarjeta_muestra = None #creado para crear y eliminar la tarjeta que muestra las citas
     
