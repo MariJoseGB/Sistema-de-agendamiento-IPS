@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 import os
 
 ruta = "./data/citas.csv"
@@ -15,4 +13,3 @@ def leer_citas():
             paciente, eps, especialidad, terapeuta, fecha, hora = linea.strip().split(",")
             lista.append([paciente, eps, especialidad, terapeuta, fecha, hora])
     return lista
->>>>>>> origin/hermis

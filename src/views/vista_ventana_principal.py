@@ -1,6 +1,7 @@
 import customtkinter as ctk
 from src.views.vista_agendar import contruir_vista_agendar
 from src.views.vista_cronograma import contruir_vista_cronograma
+from src.views.vista_registros import construir_vista_registros
 from src.agenda import leer_citas
 from src.pacientes import leer_pacientes
 from src.terapeutas import leer_terapeutas
@@ -9,19 +10,11 @@ def iniciar_ventana_principal():
     ctk.set_appearance_mode("light") #para que el fondo de la ventana no tome el modo oscuro de Windows).
 
     ventana = ctk.CTk()
-
-<<<<<<< HEAD
-#PANEL IZQUIERDO
-barra_lateral = ctk.CTkFrame(ventana, width = 250, corner_radius = 0, fg_color = "#1E293B" )
-barra_lateral.pack_propagate(False) # no se encoje aunque este vacio
-barra_lateral.grid(row = 0 , column = 0, sticky = "nsew") # row: fila, column: columna, sticky:pegar/estirar, nsew: todos los lados a la vez
-=======
     ventana.title("IPS Rehabilitacion")
     ventana.geometry("1200x750")
     ventana.grid_rowconfigure(0, weight = 1) #para que la fila 0 ocupe todo el alto
     ventana.grid_columnconfigure(0, weight = 0) # columna izquierda fija
     ventana.grid_columnconfigure(1, weight = 1) #columna derecha flexible
->>>>>>> origin/hermis
 
     #PANEL IZQUIEROD
     barra_lateral = ctk.CTkFrame(ventana, width = 250, corner_radius = 0, fg_color = "#1E293B" )
@@ -190,8 +183,9 @@ barra_lateral.grid(row = 0 , column = 0, sticky = "nsew") # row: fila, column: c
 
     vista_cronograma = contruir_vista_cronograma(contenedor_vistas,al_ir_a_registros=lambda: seleccionar_boton(btn_registros,
         "Cronograma de pacientes","Mantén actualizado el directorio de atención de la IPS.",vista_registros))
-    vista_registros = ctk.CTkFrame(contenedor_vistas, fg_color="transparent")
-
+    
+    vista_registros = construir_vista_registros(contenedor_vistas, al_actualizar_datos=actualizar_numeros)
+    
     # Función que actualiza el menú lateral, los textos del encabezado y la vista visible
     def seleccionar_boton(boton_activo, nuevo_titulo, nuevo_subtitulo, vista_activa):
         

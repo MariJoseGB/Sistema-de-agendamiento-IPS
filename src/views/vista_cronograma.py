@@ -191,16 +191,16 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
     cuadricula_campos_mini_text.grid(row=3, column=0, columnspan=5, sticky="ew", pady=(0, 0))
     cuadricula_campos_mini_text.grid_columnconfigure((0, 1, 2, 3, 4), weight=1, uniform="cols_tabla")
     
-    dato_especialidad = ctk.CTkLabel(cuadricula_campos_mini_text, text=lista_pacientes[paciente]["especialidad"], font=("Arial", 13, "bold"), fg_color="transparent")
+    dato_especialidad = ctk.CTkLabel(cuadricula_campos_mini_text, text=lista_pacientes[paciente].get("especialidad", "General"), font=("Arial", 13, "bold"), fg_color="transparent")
     dato_especialidad.grid(row=3, column=0, sticky="w", padx=20, pady=(8, 8))
 
-    dato_terapeuta = ctk.CTkLabel(cuadricula_campos_mini_text, text=lista_pacientes[paciente]["terapeuta"], font=("Arial", 13, "bold"), fg_color="transparent")
+    dato_terapeuta = ctk.CTkLabel(cuadricula_campos_mini_text, text=lista_pacientes[paciente].get("terapeuta", "Por asignar"), font=("Arial", 13, "bold"), fg_color="transparent")
     dato_terapeuta.grid(row=3, column=1, sticky="w", padx=20, pady=(8, 8))
     
-    dato_dia = ctk.CTkLabel(cuadricula_campos_mini_text, text=lista_pacientes[paciente]["dia"], font=("Arial", 13, "bold"), fg_color="transparent")
+    dato_dia = ctk.CTkLabel(cuadricula_campos_mini_text, text=lista_pacientes[paciente].get("dia", "-"), font=("Arial", 13, "bold"), fg_color="transparent")
     dato_dia.grid(row=3, column=2, columnspan=2, sticky="w", padx=20, pady=(8, 8))
     
-    dato_hora = ctk.CTkLabel(cuadricula_campos_mini_text, text=lista_pacientes[paciente]["hora"], font=("Arial", 13, "bold"), fg_color="transparent")
+    dato_hora = ctk.CTkLabel(cuadricula_campos_mini_text, text=lista_pacientes[paciente].get("hora", "-"), font=("Arial", 13, "bold"), fg_color="transparent")
     dato_hora.grid(row=3, column=4, sticky="w", padx=20, pady=(8, 8))
     
-    return vista
+    return vista 
