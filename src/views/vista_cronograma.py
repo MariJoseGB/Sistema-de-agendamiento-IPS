@@ -138,6 +138,12 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
                 widget.bind("<Enter>", lambda e, f=contenedor_paciente: f.configure(fg_color="#E2E8F0"))
                 widget.bind("<Leave>", lambda e, f=contenedor_paciente: f.configure(fg_color="transparent"))
 
+        maximo = len(filtrados)
+        
+        if maximo > 3:
+            existen_mas = ctk.CTkLabel(cuadricula_pacientes, text=f"+{maximo-3} usuarios", anchor="center", fg_color="transparent")
+            existen_mas.grid(pady=(5,10))
+
     # 4. Conecta el buscador al teclado y carga los primeros 3 al iniciar
     entrada_info.bind("<KeyRelease>", actualizar_lista_pacientes)
     actualizar_lista_pacientes()
@@ -164,7 +170,7 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
         citas_totales = []
         
         for lista in lista_citas:
-            if lista[0] == codigo[0]:
+            if lista[1] == codigo[0]:
                 citas_totales.append(lista)
         
         tarjeta_muestra = ctk.CTkFrame(
@@ -187,12 +193,12 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
 
         encabezado = ctk.CTkFrame(
             contenido_muestra,
-            fg_color="lightblue",
+            fg_color="#F1F5F9",
             corner_radius=11
         )
         encabezado.pack(fill="x", padx=1, pady=(1, 0))
 
-        parche_recto = ctk.CTkFrame(encabezado, fg_color="lightblue", corner_radius=0, height=11)
+        parche_recto = ctk.CTkFrame(encabezado, fg_color="#F1F5F9", corner_radius=0, height=11)
         parche_recto.place(relx=0, rely=1.0, relwidth=1.0, anchor="sw")
 
         titulo_formulario = ctk.CTkLabel(
@@ -243,7 +249,7 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
         cuadricula_campos_mini.grid(row=2, column=0, columnspan=5, sticky="ew", pady=(10, 0))
         cuadricula_campos_mini.grid_columnconfigure((0), weight=1)
         
-        cuadricula_campos_mini_title = ctk.CTkFrame(cuadricula_campos_mini, fg_color="lightblue")
+        cuadricula_campos_mini_title = ctk.CTkFrame(cuadricula_campos_mini, fg_color="#F1F5F9")
         cuadricula_campos_mini_title.grid(row=2, column=0, columnspan=5, sticky="ew", pady=(0, 0))
         cuadricula_campos_mini_title.grid_columnconfigure((0, 1, 2, 3, 4), weight=1, uniform="cols_tabla")
         

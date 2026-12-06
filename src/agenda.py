@@ -18,8 +18,8 @@ def actualizar_citas(id_cita, datos):
     filas = []
     modificado = False
     with open(ruta, "r", encoding="utf-8", newline="") as archivo:
-        archivo = csv.reader(archivo)
-        for fila in archivo:
+        lector = csv.reader(archivo)
+        for fila in lector:
             if fila and fila[0] == id_cita:
                 fila = [fila[0]] + datos
                 modificado = True
