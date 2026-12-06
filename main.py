@@ -1,0 +1,3 @@
+from src.views.vista_ventana_principal import iniciar_ventana_principal
+
+iniciar_ventana_principal()
