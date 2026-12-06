@@ -25,15 +25,24 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
         if nombreg == "Selecciona un paciente..." or horag == "Selecciona una hora" or especialidadg == "Selecciona una especialidad..." or terapeutag == "Selecciona un terapeuta":
             messagebox.showwarning("Error", "Llene todos los campos")
             return
+        
+        ids_citas = []
+        
+        for datos in lista_citas:
+            ids_citas.append(datos[0])
+        
+        id_cita = max(ids_citas) + 1
 
-        print(f"{nombreg}, {eps}, {especialidadg}, {terapeutag}, {fechag}, {horag}")
-        crear_citas(nombreg, eps, especialidadg, terapeutag, fechag, horag)
+        print(f"{id_cita}, {nombreg}, {eps}, {especialidadg}, {terapeutag}, {fechag}, {horag}")
+        crear_citas(id_cita, nombreg, eps, especialidadg, terapeutag, fechag, horag)
         desplegable_paciente.set("Selecciona un paciente...")
         desplegable_especialidad.set("Selecciona una especialidad...")
         desplegable_terapeuta.set("Primero escoge una especialidad")
         desplegable_hora.set("Selecciona una hora")
         desplegable_terapeuta.configure(state="disabled")
         desplegable_hora.configure(state="disabled")
+    
+    lista_citas = leer_citas()
     
     #marco principal de la vista con barra de desplazamiento
     vista = ctk.CTkFrame(contenedor_padre, fg_color = "#F8FAFC")
@@ -248,7 +257,6 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
         
         select_fecha = campo_fecha.selection_get()
         
-        lista_citas = leer_citas()
         horarios_ocupados = {}
         horarios_actualizados = []
         
@@ -256,10 +264,10 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
             horarios_actualizados.append(i)
         
         for datos in lista_citas:
-            if datos[3] == select_terapeuta and datos[4] == str(select_fecha):
-                horarios_ocupados[datos[5]] = datos[0]
+            if datos[4] == select_terapeuta and datos[5] == str(select_fecha):
+                horarios_ocupados[datos[6]] = datos[1]
                 for i in horas_disponibles:
-                    if i == datos[5]:
+                    if i == datos[6]:
                         horarios_actualizados.remove(i)
         
         desplegable_hora.configure(values=horarios_actualizados)
