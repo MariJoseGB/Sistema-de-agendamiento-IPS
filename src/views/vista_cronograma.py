@@ -138,6 +138,12 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
                 widget.bind("<Enter>", lambda e, f=contenedor_paciente: f.configure(fg_color="#E2E8F0"))
                 widget.bind("<Leave>", lambda e, f=contenedor_paciente: f.configure(fg_color="transparent"))
 
+        maximo = len(filtrados)
+        
+        if maximo > 3:
+            existen_mas = ctk.CTkLabel(cuadricula_pacientes, text=f"+{maximo-3} usuarios", anchor="center", fg_color="transparent")
+            existen_mas.grid(pady=(5,10))
+
     # 4. Conecta el buscador al teclado y carga los primeros 3 al iniciar
     entrada_info.bind("<KeyRelease>", actualizar_lista_pacientes)
     actualizar_lista_pacientes()

@@ -1,7 +1,7 @@
 import customtkinter as ctk
 from tkinter import messagebox
 
-# from src.pacientes import leer_pacientes, crear_paciente
+from src.pacientes import leer_pacientes, crear_pacientes, actualizar_pacientes, eliminar_pacientes
 # from src.terapeutas import leer_terapeutas, crear_terapeuta
 # from src.especialidades import leer_especialidades, crear_especialidad
 
@@ -13,10 +13,8 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
     # DATOS EN MEMORIA / LECTURA INICIAL DE CSV
     # Reemplazaremos estas listas temporales por leer_pacientes(), leer_terapeutas(), etc.
 
-    lista_pacientes = [
-        {"codigo": "PAC-001", "nombre": "María Fernanda López", "eps": "EPS Salud"},
-        {"codigo": "PAC-002", "nombre": "Juan Carlos Gómez", "eps": "Bienestar EPS"},
-    ]
+    lista_pacientes = leer_pacientes()
+
     lista_terapeutas = [
         {"nombre": "Dra. Andrea Morales", "especialidad": "Fisioterapia"},
         {"nombre": "Lic. Daniel Rojas", "especialidad": "Fonoaudiología"},
@@ -84,18 +82,19 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
 
         if idx is not None:
             # MODO EDICIÓN: Actualiza un paciente ya existente
-            # TODO: AQUÍ CONECTAREMOS: editar_paciente en pacientes.csv
-            lista_pacientes[idx] = {"codigo": codigo, "nombre": nombre, "eps": eps}
+            indice = estado_edicion["paciente"]
+            actualizar_pacientes(nombre, codigo, eps, indice)
+            lista_pacientes[indice] = [nombre, codigo, eps]
             estado_edicion["paciente"] = None  # Sale del modo edición
             btn_registrar_pac.configure(text="+  Registrar paciente")  # Restaura el texto del botón
         else:
             # MODO REGISTRO NUEVO: Verifica que el código no esté repetido
-            if any(p["codigo"].lower() == codigo.lower() for p in lista_pacientes):
+            if any(p[1].lower() == codigo.lower() for p in lista_pacientes):
                 messagebox.showwarning("Código duplicado", f"Ya existe un paciente con el código '{codigo}'.")
                 return  # Detiene el guardado si el código ya existe
 
-            # TODO: AQUÍ CONECTAREMOS: crear_paciente(codigo, nombre, eps) en pacientes.csv
-            lista_pacientes.append({"codigo": codigo, "nombre": nombre, "eps": eps})  # Agrega el nuevo paciente
+            crear_pacientes(nombre, codigo, eps)
+            lista_pacientes.append([nombre, codigo, eps])  # Agrega el nuevo paciente
 
         # Limpia las tres cajas de texto después de guardar o editar
         entry_nombre_pac.delete(0, "end")
@@ -141,11 +140,11 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
     def editar_paciente_ui(indice):
         pac = lista_pacientes[indice]  # Obtiene el diccionario del paciente usando su posición (índice)
         entry_nombre_pac.delete(0, "end")  # Borra cualquier texto que haya en la caja de Nombre
-        entry_nombre_pac.insert(0, pac["nombre"])  # Escribe el nombre actual del paciente en la caja
+        entry_nombre_pac.insert(0, pac[0])  # Escribe el nombre actual del paciente en la caja
         entry_codigo_pac.delete(0, "end")  # Borra cualquier texto que haya en la caja de Código
-        entry_codigo_pac.insert(0, pac["codigo"])  # Escribe el código actual del paciente en la caja
+        entry_codigo_pac.insert(0, pac[1])  # Escribe el código actual del paciente en la caja
         entry_eps_pac.delete(0, "end")  # Borra cualquier texto que haya en la caja de EPS
-        entry_eps_pac.insert(0, pac["eps"])  # Escribe la EPS actual del paciente en la caja
+        entry_eps_pac.insert(0, pac[2])  # Escribe la EPS actual del paciente en la caja
         estado_edicion["paciente"] = indice  # Guarda la posición del paciente para saber que estamos editando
         btn_registrar_pac.configure(text="Guardar cambios")  # Cambia el texto del botón principal
 
@@ -153,8 +152,9 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
     def eliminar_paciente_ui(indice):
         pac = lista_pacientes[indice]  # Obtiene los datos del paciente que se quiere borrar
         # Muestra una ventana emergente pidiendo confirmación ("Sí" o "No")
-        if messagebox.askyesno("Eliminar paciente", f"¿Seguro que deseas eliminar a {pac['nombre']}?"):
+        if messagebox.askyesno("Eliminar paciente", f"¿Seguro que deseas eliminar a {pac[0]}?"):
             # AQUÍ CONECTAREMOS: eliminar_paciente(pac['codigo']) en pacientes.csv
+            eliminar_pacientes(lista_pacientes[indice])
             lista_pacientes.pop(indice)  # Elimina el paciente de la lista en memoria según su posición
             renderizar_pacientes()  # Vuelve a dibujar la lista visual para que desaparezca de la pantalla
             if al_actualizar_datos:  # Verifica si existe la función para actualizar contadores superiores
@@ -173,7 +173,7 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
         filtrados = [
             (i, p)
             for i, p in enumerate(lista_pacientes)  # enumerate entrega la posición real (i) y el paciente (p)
-            if filtro in p["nombre"].lower() or filtro in p["codigo"].lower() or filtro in p["eps"].lower()
+            if filtro in p[0].lower() or filtro in p[1].lower() or filtro in p[2].lower()
         ]
 
         # Si la lista filtrada quedó vacía, muestra un mensaje informativo y detiene la función
@@ -182,9 +182,11 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
                 lista_visual_pacientes, text="No se encontraron pacientes.", font=("Arial", 12), text_color="#64748B"
             ).pack(anchor="w", pady=8)
             return
-
+        
+        mostrados = filtrados[:3]
+        
         # Recorre cada paciente filtrado junto con su índice real en lista_pacientes
-        for idx_real, pac in filtrados:
+        for idx_real, pac in mostrados:
             # Crea un marco contenedor horizontal para toda la fila de ese paciente
             fila = ctk.CTkFrame(lista_visual_pacientes, fg_color="transparent")
             fila.pack(fill="x", pady=4)  # Hace que la fila ocupe todo el ancho disponible
@@ -193,8 +195,8 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
             # Subcontenedor izquierdo para los textos (nombre arriba, código y EPS abajo)
             info = ctk.CTkFrame(fila, fg_color="transparent")
             info.grid(row=0, column=0, sticky="w")  # Lo alinea a la izquierda de la fila
-            ctk.CTkLabel(info, text=pac["nombre"], font=("Arial", 13, "bold"), text_color="#1E293B").pack(anchor="w")
-            ctk.CTkLabel(info, text=f"{pac['codigo']} · {pac['eps']}", font=("Arial", 11), text_color="#64748B").pack(anchor="w")
+            ctk.CTkLabel(info, text=pac[0], font=("Arial", 13, "bold"), text_color="#1E293B").pack(anchor="w")
+            ctk.CTkLabel(info, text=f"{pac[1]} · {pac[2]}", font=("Arial", 11), text_color="#64748B").pack(anchor="w")
 
             # Subcontenedor derecho para los botones "Editar" y "Eliminar"
             acciones = ctk.CTkFrame(fila, fg_color="transparent")
@@ -234,6 +236,12 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
 
             # Dibuja una línea gris muy delgada (1px) debajo de cada fila como separador visual
             ctk.CTkFrame(lista_visual_pacientes, height=1, fg_color="#F1F5F9").pack(fill="x", pady=(6, 0))
+            
+        maximo = len(filtrados)
+        
+        if maximo > 3:
+            existen_mas = ctk.CTkLabel(lista_visual_pacientes, text=f"+{maximo-3} usuarios", anchor="center", fg_color="transparent")
+            existen_mas.pack(pady=5)
 
     # Conecta la caja de búsqueda para que cada vez que sueltes una tecla (<KeyRelease>) se filtre la lista
     entry_buscar_pac.bind("<KeyRelease>", renderizar_pacientes)
