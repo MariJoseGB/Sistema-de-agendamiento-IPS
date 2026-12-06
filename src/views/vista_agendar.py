@@ -28,6 +28,12 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
 
         print(f"{nombreg}, {eps}, {especialidadg}, {terapeutag}, {fechag}, {horag}")
         crear_citas(nombreg, eps, especialidadg, terapeutag, fechag, horag)
+        desplegable_paciente.set("Selecciona un paciente...")
+        desplegable_especialidad.set("Selecciona una especialidad...")
+        desplegable_terapeuta.set("Primero escoge una especialidad")
+        desplegable_hora.set("Selecciona una hora")
+        desplegable_terapeuta.configure(state="disabled")
+        desplegable_hora.configure(state="disabled")
     
     #marco principal de la vista con barra de desplazamiento
     vista = ctk.CTkFrame(contenedor_padre, fg_color = "#F8FAFC")

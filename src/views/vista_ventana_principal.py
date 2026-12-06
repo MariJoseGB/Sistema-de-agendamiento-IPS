@@ -176,24 +176,19 @@ def iniciar_ventana_principal():
     contenedor_vistas = ctk.CTkFrame(area_derecha, fg_color="transparent")
     contenedor_vistas.pack(fill="both", expand=True, padx=30, pady=(0, 30))
 
-    # Creamos un marco independiente para cada sección
-    vista_agendar = contruir_vista_agendar(contenedor_vistas,al_ir_a_registros=lambda: seleccionar_boton(btn_registros,
-        "Registro de pacientes y terapeutas","Mantén actualizado el directorio de atención de la IPS.",vista_registros))
-    vista_agendar.pack(fill="both", expand=True)  # Arranca visible por defecto
-
-    vista_cronograma = contruir_vista_cronograma(contenedor_vistas,al_ir_a_registros=lambda: seleccionar_boton(btn_registros,
-        "Cronograma de pacientes","Mantén actualizado el directorio de atención de la IPS.",vista_registros))
-    vista_registros = ctk.CTkFrame(contenedor_vistas, fg_color="transparent")
-
     # Función que actualiza el menú lateral, los textos del encabezado y la vista visible
-    def seleccionar_boton(boton_activo, nuevo_titulo, nuevo_subtitulo, vista_activa):
-        
+    def seleccionar_boton(boton_activo, nuevo_titulo, nuevo_subtitulo, tipo_vista):
+
         actualizar_numeros()
-        
+
+        # Destruimos los widgets de la vista anterior
+        for widget in contenedor_vistas.winfo_children():
+            widget.destroy()
+
         # Restablece el estilo por defecto en todos los botones del menú
         for btn in [btn_agendar, btn_cronograma, btn_registros]:
             btn.configure(fg_color="transparent", text_color="#CBD5E1")
-        
+
         # Resalta únicamente el botón presionado
         boton_activo.configure(fg_color="#334155", text_color="#FFFFFF")
 
@@ -201,28 +196,72 @@ def iniciar_ventana_principal():
         lbl_titulo_vista.configure(text=nuevo_titulo)
         lbl_subtitulo_vista.configure(text=nuevo_subtitulo)
 
-        # Oculta todas las vistas y muestra únicamente la que corresponde
-        for vista in [vista_agendar, vista_cronograma, vista_registros]:
-            vista.pack_forget()
-        vista_activa.pack(fill="both", expand=True)
+        # Construimos nuevamente la vista seleccionada
+        if tipo_vista == "agendar":
 
+            vista_agendar = contruir_vista_agendar(
+                contenedor_vistas,
+                al_ir_a_registros=lambda: seleccionar_boton(
+                    btn_registros,
+                    "Registro de pacientes y terapeutas",
+                    "Mantén actualizado el directorio de atención de la IPS.",
+                    "registros"
+                )
+            )
 
-    # Asigna el evento de clic a cada botón pasando también su vista correspondiente
-    btn_agendar.configure(command=lambda: seleccionar_boton( btn_agendar,
+        elif tipo_vista == "cronograma":
+
+            vista_cronograma = contruir_vista_cronograma(
+                contenedor_vistas,
+                al_ir_a_registros=lambda: seleccionar_boton(
+                    btn_registros,
+                    "Registro de pacientes y terapeutas",
+                    "Mantén actualizado el directorio de atención de la IPS.",
+                    "registros"
+                )
+            )
+
+        elif tipo_vista == "registros":
+
+            vista_registros = ctk.CTkFrame(
+                contenedor_vistas,
+                fg_color="transparent"
+            )
+
+        # Mostramos la vista recién construida
+        contenedor_vistas.winfo_children()[-1].pack(fill="both", expand=True)
+
+    # Botón agendar
+    btn_agendar.configure(command=lambda: seleccionar_boton(
+        btn_agendar,
         "Agendar cita",
         "Coordina las terapias de tus pacientes de forma clara y sin conflictos de horario.",
-        vista_agendar
+        "agendar"
     ))
-    btn_cronograma.configure(command=lambda: seleccionar_boton( btn_cronograma,
+
+    # Botón cronograma
+    btn_cronograma.configure(command=lambda: seleccionar_boton(
+        btn_cronograma,
         "Cronograma por paciente",
         "Consulta e imprime el plan semanal de terapias de un paciente.",
-        vista_cronograma
+        "cronograma"
     ))
-    btn_registros.configure(command=lambda: seleccionar_boton( btn_registros,
+
+    # Botón registros
+    btn_registros.configure(command=lambda: seleccionar_boton(
+        btn_registros,
         "Registro de pacientes y terapeutas",
         "Mantén actualizado el directorio de atención de la IPS.",
-        vista_registros
+        "registros"
     ))
+    
     actualizar_numeros()
+    
+    seleccionar_boton(
+        btn_agendar,
+        "Agendar cita",
+        "Coordina las terapias de tus pacientes de forma clara y sin conflictos de horario.",
+        "agendar"
+    )
 
     ventana.mainloop()
