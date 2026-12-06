@@ -34,7 +34,13 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
     etiqueta_paciente.grid(row = 0, column = 0, padx = (0,10), pady = (0,5), sticky = "w")
     
     # 1. Cambia CTkComboBox por CTkEntry para poder escribir y filtrar
-    entrada_info = ctk.CTkEntry(cuadricula_campos, placeholder_text="Escribe un nombre o códico interno", fg_color="transparent", width = 80, height = 40, corner_radius = 10)
+    entrada_info = ctk.CTkEntry(
+        cuadricula_campos,
+        placeholder_text="Escribe un nombre o código interno",
+        fg_color="transparent",
+        height=40,
+        corner_radius=10
+    )
     entrada_info.grid(row=1, column=0, padx=0, pady=(0, 5), sticky="ew")
 
     # 2. Tu contenedor exactamente igual
@@ -158,7 +164,7 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
         citas_totales = []
         
         for lista in lista_citas:
-            if lista[0] == codigo[0]:
+            if lista[1] == codigo[0]:
                 citas_totales.append(lista)
         
         tarjeta_muestra = ctk.CTkFrame(
@@ -181,12 +187,12 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
 
         encabezado = ctk.CTkFrame(
             contenido_muestra,
-            fg_color="F1F5F9",
+            fg_color="#F1F5F9",
             corner_radius=11
         )
         encabezado.pack(fill="x", padx=1, pady=(1, 0))
 
-        parche_recto = ctk.CTkFrame(encabezado, fg_color="F1F5F9", corner_radius=0, height=11)
+        parche_recto = ctk.CTkFrame(encabezado, fg_color="#F1F5F9", corner_radius=0, height=11)
         parche_recto.place(relx=0, rely=1.0, relwidth=1.0, anchor="sw")
 
         titulo_formulario = ctk.CTkLabel(
@@ -237,7 +243,7 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
         cuadricula_campos_mini.grid(row=2, column=0, columnspan=5, sticky="ew", pady=(10, 0))
         cuadricula_campos_mini.grid_columnconfigure((0), weight=1)
         
-        cuadricula_campos_mini_title = ctk.CTkFrame(cuadricula_campos_mini, fg_color="F1F5F9")
+        cuadricula_campos_mini_title = ctk.CTkFrame(cuadricula_campos_mini, fg_color="#F1F5F9")
         cuadricula_campos_mini_title.grid(row=2, column=0, columnspan=5, sticky="ew", pady=(0, 0))
         cuadricula_campos_mini_title.grid_columnconfigure((0, 1, 2, 3, 4), weight=1, uniform="cols_tabla")
         
@@ -265,17 +271,17 @@ def contruir_vista_cronograma(contenedor_padre, al_ir_a_registros = None):
                 cuadricula_campos_mini_text.grid(row=3, column=0, columnspan=5, sticky="ew", pady=(0, 0))
                 cuadricula_campos_mini_text.grid_columnconfigure((0, 1, 2, 3, 4), weight=1, uniform="cols_tabla")
                 
-                dato_especialidad = ctk.CTkLabel(cuadricula_campos_mini_text, text=cita[2].get("especialidad", "General"), font=("Arial", 13, "bold"), fg_color="transparent")
+                dato_especialidad = ctk.CTkLabel(cuadricula_campos_mini_text, text=cita[2], font=("Arial", 13, "bold"), fg_color="transparent")
                 dato_especialidad.grid(row=indice+3, column=0, sticky="w", padx=20, pady=(8, 8))
 
-                dato_terapeuta = ctk.CTkLabel(cuadricula_campos_mini_text, text=cita[3].get("terapeuta", "Por asignar"), font=("Arial", 13, "bold"), fg_color="transparent")
+                dato_terapeuta = ctk.CTkLabel(cuadricula_campos_mini_text, text=cita[3], font=("Arial", 13, "bold"), fg_color="transparent")
                 dato_terapeuta.grid(row=indice+3, column=1, sticky="w", padx=20, pady=(8, 8))
                 
-                dato_dia = ctk.CTkLabel(cuadricula_campos_mini_text, text=cita[4].get("dia", "-"), font=("Arial", 13, "bold"), fg_color="transparent")
+                dato_dia = ctk.CTkLabel(cuadricula_campos_mini_text, text=cita[4], font=("Arial", 13, "bold"), fg_color="transparent")
                 dato_dia.grid(row=indice+3, column=2, columnspan=2, sticky="w", padx=20, pady=(8, 8))
                 
-                dato_hora = ctk.CTkLabel(cuadricula_campos_mini_text, text=cita[5].get("hora", "-"), font=("Arial", 13, "bold"), fg_color="transparent")
+                dato_hora = ctk.CTkLabel(cuadricula_campos_mini_text, text=cita[5], font=("Arial", 13, "bold"), fg_color="transparent")
                 dato_hora.grid(row=indice+3, column=4, sticky="w", padx=20, pady=(8, 8))
             
     
-    return vista 
+    return vista
