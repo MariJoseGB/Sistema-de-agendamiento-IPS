@@ -387,11 +387,13 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
             ctk.CTkLabel(lista_visual_terapeutas, text="No hay terapeutas para mostrar.", font=("Arial", 12),
                          text_color="#64748B").pack(anchor="w", pady=8)
             return
+        
+        
 
-        for idx_real, ter in filtrados:
+        for idx_real, ter in filtrados[:4]:
             ctk.CTkFrame(lista_visual_terapeutas, height=1, fg_color="#E2E8F0").pack(fill="x")
             fila = ctk.CTkFrame(lista_visual_terapeutas, fg_color="transparent")
-            fila.pack(fill="x", pady=8)
+            fila.pack(fill="x", pady=6)
             fila.grid_columnconfigure(0, weight=1)
 
             info = ctk.CTkFrame(fila, fg_color="transparent")
@@ -403,6 +405,10 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
             acciones.grid(row=0, column=1, sticky="e")
             boton_fila(acciones, "Editar", lambda i=idx_real: editar_terapeuta_ui(i)).pack(side="left", padx=(0, 6))
             boton_fila(acciones, "Eliminar", lambda i=idx_real: eliminar_terapeuta_ui(i)).pack(side="left")
+        
+        if len(filtrados) > 3:
+            texto_mas_filtrados = ctk.CTkLabel(lista_visual_terapeutas, text=f"+{len(filtrados)-4} usuarios", anchor="center")
+            texto_mas_filtrados.pack()
 
     # ===================== TARJETA ESPECIALIDADES (ancho completo) =====================
     tarjeta_especialidades = ctk.CTkFrame(vista, fg_color="#FFFFFF", corner_radius=14, border_width=1, border_color="#E2E8F0")
