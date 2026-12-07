@@ -2,29 +2,32 @@ import customtkinter as ctk
 from tkinter import messagebox
 
 from src.pacientes import leer_pacientes, crear_pacientes, actualizar_pacientes, eliminar_pacientes
-# from src.terapeutas import leer_terapeutas, crear_terapeuta
-# from src.especialidades import leer_especialidades, crear_especialidad
+from src.terapeutas import leer_terapeutas, crear_terapeuta, actualizar_terapeuta, eliminar_terapeuta
+from src.especialidades import leer_especialidades, crear_especialidad, actualizar_especialidad, eliminar_especialidad, obtener_id_especialidad
 
 
 def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
     vista = ctk.CTkFrame(contenedor_padre, fg_color="#F8FAFC", corner_radius=0)
     vista.grid_columnconfigure((0, 1), weight=1)
 
-    # DATOS EN MEMORIA / LECTURA INICIAL DE CSV
-    # Reemplazaremos estas listas temporales por leer_pacientes(), leer_terapeutas(), etc.
 
+    # Reemplacé los datos en memoria
     lista_pacientes = leer_pacientes()
+    lista_especialidades = []   # solo nombres, en el mismo orden del CSV
+    lista_terapeutas = []       # [{"nombre": ..., "especialidad": nombre}], mismo orden del CSV
 
-    lista_terapeutas = [
-        {"nombre": "Dra. Andrea Morales", "especialidad": "Fisioterapia"},
-        {"nombre": "Lic. Daniel Rojas", "especialidad": "Fonoaudiología"},
-        {"nombre": "Dra. Valentina Pérez", "especialidad": "Terapia Ocupacional"},
-    ]
-    lista_especialidades = [
-        "Fisioterapia",
-        "Fonoaudiología",
-        "Terapia Ocupacional",
-    ]
+    def recargar_especialidades():
+        lista_especialidades[:] = [fila[1] for fila in leer_especialidades()]
+
+    def recargar_terapeutas():
+        nombres = {fila[0]: fila[1] for fila in leer_especialidades()}   # id_esp -> nombre
+        lista_terapeutas[:] = [
+            {"nombre": fila[1], "especialidad": nombres.get(fila[2], "Sin especialidad")}
+            for fila in leer_terapeutas()
+        ]
+
+    recargar_especialidades()
+    recargar_terapeutas()
 
     # Estado para saber si estamos editando un registro existente (índice o None)
     estado_edicion = {
@@ -249,10 +252,278 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
     # TARJETA 2 (DERECHA): NUEVO TERAPEUTA + TERAPEUTAS REGISTRADOS
     #aqui continua eli
 
+
+
+    AZUL = "#17699C"
+    AZUL_HOVER = "#125680"
+    PAD = 28  # margen interno de las tarjetas (en las capturas es ~28)
+
+    ESTILO_ENTRY = dict(height=42, corner_radius=8, fg_color="#FFFFFF", border_color="#CBD5E1", text_color="#1E293B")
+
+    def crear_select(padre, valores, comando=None):
+        """Desplegable blanco con borde, parecido a un <select> de la referencia."""
+        return ctk.CTkComboBox(padre, values=valores, state="readonly", height=42, corner_radius=8,
+                               fg_color="#FFFFFF", border_color="#CBD5E1", button_color="#FFFFFF",
+                               button_hover_color="#F1F5F9", text_color="#1E293B",
+                               dropdown_fg_color="#FFFFFF", dropdown_text_color="#1E293B",
+                               dropdown_hover_color="#F1F5F9", font=("Arial", 13), command=comando)
+
+    def boton_fila(padre, texto, comando):
+        """Botones 'Editar' / 'Eliminar' azules con borde claro, como en la referencia."""
+        return ctk.CTkButton(padre, text=texto, width=62, height=30, corner_radius=8, font=("Arial", 11, "bold"),
+                             fg_color="#FFFFFF", text_color=AZUL, border_width=1, border_color="#BFD6E8",
+                             hover_color="#EAF3F9", command=comando)
+
+    def plural_terapeutas(n):
+        return f"{n} terapeuta" if n == 1 else f"{n} terapeutas"
+
+    # ===================== TARJETA TERAPEUTAS (columna derecha) =====================
+    tarjeta_terapeutas = ctk.CTkFrame(vista, fg_color="#FFFFFF", corner_radius=14, border_width=1, border_color="#E2E8F0")
+    tarjeta_terapeutas.grid(row=1, column=1, sticky="nsew", padx=(10, 5), pady=(0, 18))
+    tarjeta_terapeutas.grid_columnconfigure(0, weight=1)
+
+    ctk.CTkLabel(tarjeta_terapeutas, text="Nuevo terapeuta", font=("Arial", 15, "bold"),
+                 text_color="#1E293B").grid(row=0, column=0, sticky="w", padx=PAD, pady=(22, 0))
+    ctk.CTkLabel(tarjeta_terapeutas, text="Amplía tu equipo de especialistas.", font=("Arial", 12),
+                 text_color="#64748B").grid(row=1, column=0, sticky="w", padx=PAD, pady=(0, 14))
+
+    ctk.CTkLabel(tarjeta_terapeutas, text="Nombre completo", font=("Arial", 12, "bold"),
+                 text_color="#334155").grid(row=2, column=0, sticky="w", padx=PAD)
+    entry_nombre_ter = ctk.CTkEntry(tarjeta_terapeutas, placeholder_text="Ej. Camila Rodríguez", **ESTILO_ENTRY)
+    entry_nombre_ter.grid(row=3, column=0, sticky="ew", padx=PAD, pady=(4, 12))
+
+    ctk.CTkLabel(tarjeta_terapeutas, text="Especialidad", font=("Arial", 12, "bold"),
+                 text_color="#334155").grid(row=4, column=0, sticky="w", padx=PAD)
+    TXT_SELECCIONA = "Selecciona una especialidad"
+    menu_esp_ter = crear_select(tarjeta_terapeutas, [TXT_SELECCIONA] + lista_especialidades)
+    menu_esp_ter.set(TXT_SELECCIONA)
+    menu_esp_ter.grid(row=5, column=0, sticky="ew", padx=PAD, pady=(4, 14))
+
+    def guardar_terapeuta():
+        nombre = entry_nombre_ter.get().strip()
+        especialidad = menu_esp_ter.get()
+
+        if not nombre:
+            messagebox.showwarning("Campos incompletos", "Escribe el nombre del terapeuta.")
+            return
+        if especialidad not in lista_especialidades:
+            messagebox.showwarning("Sin especialidad", "Selecciona una especialidad para el terapeuta.")
+            return
+
+        idx = estado_edicion["terapeuta"]
+
+        # Evita el mismo terapeuta en la misma especialidad (ignora el que se está editando)
+        if any(i != idx and t["nombre"].lower() == nombre.lower() and t["especialidad"] == especialidad
+               for i, t in enumerate(lista_terapeutas)):
+            messagebox.showwarning("Terapeuta duplicado", f"{nombre} ya está registrado en {especialidad}.")
+            return
+       
+        id_esp = obtener_id_especialidad(especialidad)
+
+        if idx is not None:
+            actualizar_terapeuta(nombre, id_esp, idx)
+            estado_edicion["terapeuta"] = None
+            btn_registrar_ter.configure(text="+  Registrar terapeuta")
+        else:
+            crear_terapeuta(nombre, id_esp)
+
+        recargar_terapeutas()
+
+        entry_nombre_ter.delete(0, "end")
+        menu_esp_ter.set(TXT_SELECCIONA)
+        renderizar_terapeutas()
+        renderizar_especialidades()      # actualiza el "N terapeutas" del catálogo
+        if al_actualizar_datos:
+            al_actualizar_datos()
+
+    btn_registrar_ter = ctk.CTkButton(tarjeta_terapeutas, text="+  Registrar terapeuta", height=44, corner_radius=8,
+                                      font=("Arial", 13, "bold"), fg_color=AZUL, hover_color=AZUL_HOVER,
+                                      command=guardar_terapeuta)
+    btn_registrar_ter.grid(row=6, column=0, sticky="ew", padx=PAD, pady=(0, 20))
+
+    ctk.CTkLabel(tarjeta_terapeutas, text="TERAPEUTAS REGISTRADOS", font=("Arial", 11, "bold"),
+                 text_color="#64748B").grid(row=7, column=0, sticky="w", padx=PAD)
+    ctk.CTkLabel(tarjeta_terapeutas, text="Filtrar por especialidad", font=("Arial", 12, "bold"),
+                 text_color="#334155").grid(row=8, column=0, sticky="w", padx=PAD, pady=(6, 4))
+
+    filtro_esp_ter = crear_select(tarjeta_terapeutas, ["Todas"] + lista_especialidades,
+                                  comando=lambda _valor: renderizar_terapeutas())
+    filtro_esp_ter.set("Todas")
+    filtro_esp_ter.grid(row=9, column=0, sticky="ew", padx=PAD, pady=(0, 8))
+
+    lista_visual_terapeutas = ctk.CTkFrame(tarjeta_terapeutas, fg_color="transparent")
+    lista_visual_terapeutas.grid(row=10, column=0, sticky="ew", padx=PAD, pady=(0, 20))
+    lista_visual_terapeutas.grid_columnconfigure(0, weight=1)
+
+    def editar_terapeuta_ui(indice):
+        ter = lista_terapeutas[indice]
+        entry_nombre_ter.delete(0, "end")
+        entry_nombre_ter.insert(0, ter["nombre"])
+        menu_esp_ter.set(ter["especialidad"])
+        estado_edicion["terapeuta"] = indice
+        btn_registrar_ter.configure(text="Guardar cambios")
+
+    def eliminar_terapeuta_ui(indice):
+        ter = lista_terapeutas[indice]
+        if messagebox.askyesno("Eliminar terapeuta", f"¿Seguro que deseas eliminar a {ter['nombre']}?"):
+            eliminar_terapeuta(indice)
+            recargar_terapeutas()
+            estado_edicion["terapeuta"] = None                  # el índice pudo cambiar
+            btn_registrar_ter.configure(text="+  Registrar terapeuta")
+            renderizar_terapeutas()
+            renderizar_especialidades()
+            if al_actualizar_datos:
+                al_actualizar_datos()
+
+    def renderizar_terapeutas(*args):
+        for w in lista_visual_terapeutas.winfo_children():
+            w.destroy()
+
+        filtro = filtro_esp_ter.get()
+        filtrados = [(i, t) for i, t in enumerate(lista_terapeutas)
+                     if filtro == "Todas" or t["especialidad"] == filtro]
+
+        if not filtrados:
+            ctk.CTkLabel(lista_visual_terapeutas, text="No hay terapeutas para mostrar.", font=("Arial", 12),
+                         text_color="#64748B").pack(anchor="w", pady=8)
+            return
+
+        for idx_real, ter in filtrados:
+            ctk.CTkFrame(lista_visual_terapeutas, height=1, fg_color="#E2E8F0").pack(fill="x")
+            fila = ctk.CTkFrame(lista_visual_terapeutas, fg_color="transparent")
+            fila.pack(fill="x", pady=8)
+            fila.grid_columnconfigure(0, weight=1)
+
+            info = ctk.CTkFrame(fila, fg_color="transparent")
+            info.grid(row=0, column=0, sticky="w")
+            ctk.CTkLabel(info, text=ter["nombre"], font=("Arial", 13, "bold"), text_color="#1E293B").pack(anchor="w")
+            ctk.CTkLabel(info, text=ter["especialidad"], font=("Arial", 11), text_color="#64748B").pack(anchor="w")
+
+            acciones = ctk.CTkFrame(fila, fg_color="transparent")
+            acciones.grid(row=0, column=1, sticky="e")
+            boton_fila(acciones, "Editar", lambda i=idx_real: editar_terapeuta_ui(i)).pack(side="left", padx=(0, 6))
+            boton_fila(acciones, "Eliminar", lambda i=idx_real: eliminar_terapeuta_ui(i)).pack(side="left")
+
+    # ===================== TARJETA ESPECIALIDADES (ancho completo) =====================
+    tarjeta_especialidades = ctk.CTkFrame(vista, fg_color="#FFFFFF", corner_radius=14, border_width=1, border_color="#E2E8F0")
+    tarjeta_especialidades.grid(row=2, column=0, columnspan=2, sticky="ew", padx=5, pady=(0, 18))
+    tarjeta_especialidades.grid_columnconfigure(0, weight=1)
+
+    ctk.CTkLabel(tarjeta_especialidades, text="Especialidades", font=("Arial", 15, "bold"),
+                 text_color="#1E293B").grid(row=0, column=0, sticky="w", padx=PAD, pady=(22, 0))
+    ctk.CTkLabel(tarjeta_especialidades, text="Administra el catálogo de terapias.", font=("Arial", 12),
+                 text_color="#64748B").grid(row=1, column=0, sticky="w", padx=PAD, pady=(0, 14))
+
+    ctk.CTkLabel(tarjeta_especialidades, text="Nombre de especialidad", font=("Arial", 12, "bold"),
+                 text_color="#334155").grid(row=2, column=0, sticky="w", padx=PAD)
+    entry_nombre_esp = ctk.CTkEntry(tarjeta_especialidades, placeholder_text="Ej. Fisioterapia", **ESTILO_ENTRY)
+    entry_nombre_esp.grid(row=3, column=0, sticky="ew", padx=PAD, pady=(4, 12))
+
+    def guardar_especialidad():
+        nombre = entry_nombre_esp.get().strip()
+        if not nombre:
+            messagebox.showwarning("Campo incompleto", "Escribe el nombre de la especialidad.")
+            return
+
+        idx = estado_edicion["especialidad"]
+        if any(i != idx and e.lower() == nombre.lower() for i, e in enumerate(lista_especialidades)):
+            messagebox.showwarning("Especialidad duplicada", f"'{nombre}' ya existe.")
+            return
+
+        if idx is not None:
+            actualizar_especialidad(nombre, idx)
+            estado_edicion["especialidad"] = None
+            btn_registrar_esp.configure(text="Agregar especialidad")
+        else:
+            crear_especialidad(nombre)
+
+        recargar_especialidades()
+        recargar_terapeutas()      # los terapeutas muestran el nombre nuevo
+
+        entry_nombre_esp.delete(0, "end")
+        sincronizar_combos_especialidad()
+        renderizar_especialidades()
+        renderizar_terapeutas()
+        if al_actualizar_datos:
+            al_actualizar_datos()
+
+    btn_registrar_esp = ctk.CTkButton(tarjeta_especialidades, text="Agregar especialidad", height=44, corner_radius=8,
+                                      font=("Arial", 13, "bold"), fg_color=AZUL, hover_color=AZUL_HOVER,
+                                      command=guardar_especialidad)
+    btn_registrar_esp.grid(row=4, column=0, sticky="ew", padx=PAD, pady=(0, 20))
+
+    ctk.CTkLabel(tarjeta_especialidades, text="CATÁLOGO DE ESPECIALIDADES", font=("Arial", 11, "bold"),
+                 text_color="#64748B").grid(row=5, column=0, sticky="w", padx=PAD, pady=(0, 6))
+
+    lista_visual_especialidades = ctk.CTkFrame(tarjeta_especialidades, fg_color="transparent")
+    lista_visual_especialidades.grid(row=6, column=0, sticky="ew", padx=PAD, pady=(0, 20))
+    lista_visual_especialidades.grid_columnconfigure(0, weight=1)
+
+    def editar_especialidad_ui(indice):
+        entry_nombre_esp.delete(0, "end")
+        entry_nombre_esp.insert(0, lista_especialidades[indice])
+        estado_edicion["especialidad"] = indice
+        btn_registrar_esp.configure(text="Guardar cambios")
+
+    def eliminar_especialidad_ui(indice):
+        nombre = lista_especialidades[indice]
+        if any(t["especialidad"] == nombre for t in lista_terapeutas):
+            messagebox.showwarning("Especialidad en uso",
+                                   f"'{nombre}' tiene terapeutas asignados. Elimínalos o cámbialos primero.")
+            return
+        if messagebox.askyesno("Eliminar especialidad", f"¿Seguro que deseas eliminar '{nombre}'?"):
+            eliminar_especialidad(indice)
+            recargar_especialidades()
+            estado_edicion["especialidad"] = None
+            btn_registrar_esp.configure(text="Agregar especialidad")
+            sincronizar_combos_especialidad()
+            renderizar_especialidades()
+            if al_actualizar_datos:
+                al_actualizar_datos()
+
+    def renderizar_especialidades():
+        for w in lista_visual_especialidades.winfo_children():
+            w.destroy()
+
+        if not lista_especialidades:
+            ctk.CTkLabel(lista_visual_especialidades, text="Aún no hay especialidades.", font=("Arial", 12),
+                         text_color="#64748B").pack(anchor="w", pady=8)
+            return
+
+        for i, nombre in enumerate(lista_especialidades):
+            ctk.CTkFrame(lista_visual_especialidades, height=1, fg_color="#E2E8F0").pack(fill="x")
+            fila = ctk.CTkFrame(lista_visual_especialidades, fg_color="transparent")
+            fila.pack(fill="x", pady=8)
+            fila.grid_columnconfigure(0, weight=1)
+
+            cantidad = sum(1 for t in lista_terapeutas if t["especialidad"] == nombre)
+            info = ctk.CTkFrame(fila, fg_color="transparent")
+            info.grid(row=0, column=0, sticky="w")
+            ctk.CTkLabel(info, text=nombre, font=("Arial", 13, "bold"), text_color="#1E293B").pack(anchor="w")
+            ctk.CTkLabel(info, text=plural_terapeutas(cantidad), font=("Arial", 11), text_color="#64748B").pack(anchor="w")
+
+            acciones = ctk.CTkFrame(fila, fg_color="transparent")
+            acciones.grid(row=0, column=1, sticky="e")
+            boton_fila(acciones, "Editar", lambda k=i: editar_especialidad_ui(k)).pack(side="left", padx=(0, 6))
+            boton_fila(acciones, "Eliminar", lambda k=i: eliminar_especialidad_ui(k)).pack(side="left")
+
+    # ===================== SINCRONIZACIÓN DE DESPLEGABLES =====================
+    def sincronizar_combos_especialidad():
+        """Recarga los dos desplegables de especialidad cuando cambia el catálogo."""
+        menu_esp_ter.configure(values=[TXT_SELECCIONA] + lista_especialidades)
+        if menu_esp_ter.get() not in lista_especialidades:
+            menu_esp_ter.set(TXT_SELECCIONA)
+
+        filtro_esp_ter.configure(values=["Todas"] + lista_especialidades)
+        if filtro_esp_ter.get() not in lista_especialidades:
+            filtro_esp_ter.set("Todas")
+        renderizar_terapeutas()
+
+
+
     # [ESPACIO 5: CARGA INICIAL Y RETORNO DE LA VISTA]
-    # sincronizar_combos_especialidad()
+    sincronizar_combos_especialidad()   # carga los desplegables y dibuja los terapeutas
     renderizar_pacientes()
-    # renderizar_terapeutas()
-    # renderizar_especialidades()
+    renderizar_especialidades()
 
     return vista

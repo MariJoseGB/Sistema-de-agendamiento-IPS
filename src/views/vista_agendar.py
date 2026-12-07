@@ -29,9 +29,12 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
         ids_citas = []
         
         for datos in lista_citas:
-            ids_citas.append(datos[0])
-        
-        id_cita = max(ids_citas) + 1
+            if datos and datos[0].isdigit():
+                ids_citas.append(int(datos[0]))
+
+        siguiente_numero = max(ids_citas, default=0) + 1
+
+        id_cita = f"{siguiente_numero:03d}"
 
         print(f"{id_cita}, {nombreg}, {eps}, {especialidadg}, {terapeutag}, {fechag}, {horag}")
         crear_citas(id_cita, nombreg, eps, especialidadg, terapeutag, fechag, horag)
