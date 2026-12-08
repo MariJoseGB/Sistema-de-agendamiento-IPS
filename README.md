@@ -8,7 +8,7 @@ Toda la información se guarda en archivos **CSV** dentro de la carpeta `data/`,
 
 1. **Clonar el repositorio y entrar a la carpeta:**
    ```bash
-   git clone [poner enlace del repositorio en gitHub](aqui tambien se debe poner el enlace)
+   git clone [https://github.com/MariJoseGB/Sistema-de-agendamiento-IPS.git](https://github.com/MariJoseGB/Sistema-de-agendamiento-IPS.git)
    cd "IPS REHABILITACION"
    ```
 2. **Crear y activar el entorno virtual (en Windows PowerShell):**
