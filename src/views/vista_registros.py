@@ -453,13 +453,12 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
         if al_actualizar_datos:
             al_actualizar_datos()
 
-    btn_registrar_esp = ctk.CTkButton(tarjeta_especialidades, text="Agregar especialidad", height=44, corner_radius=8,
-                                      font=("Arial", 13, "bold"), fg_color=AZUL, hover_color=AZUL_HOVER,
-                                      command=guardar_especialidad)
+    btn_registrar_esp = ctk.CTkButton(tarjeta_especialidades, text="Agregar especialidad", height=44, corner_radius=8, font=("Arial", 13, "bold"), fg_color=AZUL, hover_color=AZUL_HOVER,
+    command=guardar_especialidad)
     btn_registrar_esp.grid(row=4, column=0, sticky="ew", padx=PAD, pady=(0, 20))
 
     ctk.CTkLabel(tarjeta_especialidades, text="CATÁLOGO DE ESPECIALIDADES", font=("Arial", 11, "bold"),
-                 text_color="#64748B").grid(row=5, column=0, sticky="w", padx=PAD, pady=(0, 6))
+    text_color="#64748B").grid(row=5, column=0, sticky="w", padx=PAD, pady=(0, 6))
 
     lista_visual_especialidades = ctk.CTkFrame(tarjeta_especialidades, fg_color="transparent")
     lista_visual_especialidades.grid(row=6, column=0, sticky="ew", padx=PAD, pady=(0, 20))
@@ -474,8 +473,7 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
     def eliminar_especialidad_ui(indice):
         nombre = lista_especialidades[indice]
         if any(t["especialidad"] == nombre for t in lista_terapeutas):
-            messagebox.showwarning("Especialidad en uso",
-                                   f"'{nombre}' tiene terapeutas asignados. Elimínalos o cámbialos primero.")
+            messagebox.showwarning("Especialidad en uso", f"'{nombre}' tiene terapeutas asignados. Elimínalos o cámbialos primero.")
             return
         if messagebox.askyesno("Eliminar especialidad", f"¿Seguro que deseas eliminar '{nombre}'?"):
             eliminar_especialidad(indice)
@@ -493,7 +491,7 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
 
         if not lista_especialidades:
             ctk.CTkLabel(lista_visual_especialidades, text="Aún no hay especialidades.", font=("Arial", 12),
-                         text_color="#64748B").pack(anchor="w", pady=8)
+            text_color="#64748B").pack(anchor="w", pady=8)
             return
 
         for i, nombre in enumerate(lista_especialidades):
