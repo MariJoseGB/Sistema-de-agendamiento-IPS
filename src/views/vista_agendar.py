@@ -38,6 +38,7 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
 
         print(f"{id_cita}, {nombreg}, {eps}, {especialidadg}, {terapeutag}, {fechag}, {horag}")
         crear_citas(id_cita, nombreg, eps, especialidadg, terapeutag, fechag, horag)
+        messagebox.showinfo("Cita creada", "La cita fue creada con exito")
         desplegable_paciente.set("Selecciona un paciente...")
         desplegable_especialidad.set("Selecciona una especialidad...")
         desplegable_terapeuta.set("Primero escoge una especialidad")
