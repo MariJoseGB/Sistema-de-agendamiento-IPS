@@ -2,6 +2,7 @@ import customtkinter as ctk
 from tkinter import messagebox
 
 from src.pacientes import leer_pacientes, crear_pacientes, actualizar_pacientes, eliminar_pacientes
+from src.agenda import leer_citas, actualizar_nombre_paciente
 from src.terapeutas import leer_terapeutas, crear_terapeuta, actualizar_terapeuta, eliminar_terapeuta
 from src.especialidades import leer_especialidades, crear_especialidad, actualizar_especialidad, eliminar_especialidad, obtener_id_especialidad
 
@@ -86,6 +87,19 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
         if idx is not None:
             # MODO EDICIÓN: Actualiza un paciente ya existente
             indice = estado_edicion["paciente"]
+            nombre_actual = lista_pacientes[indice][0]
+            citas_paciente = [cita for cita in leer_citas() if cita[1] == nombre_actual]
+            if nombre_actual != nombre and citas_paciente:
+                confirmar = messagebox.askyesno(
+                    "Paciente con citas agendadas",
+                    f"{nombre_actual} tiene {len(citas_paciente)} citas agendadas. "
+                    "¿Deseas cambiar el nombre y actualizarlo también en sus citas?",
+                )
+                if not confirmar:
+                    return
+
+                actualizar_nombre_paciente(nombre_actual, nombre)
+
             actualizar_pacientes(nombre, codigo, eps, indice)
             lista_pacientes[indice] = [nombre, codigo, eps]
             estado_edicion["paciente"] = None  # Sale del modo edición
@@ -154,6 +168,14 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
     # Función que se ejecuta al hacer clic en el botón "Eliminar" de un paciente
     def eliminar_paciente_ui(indice):
         pac = lista_pacientes[indice]  # Obtiene los datos del paciente que se quiere borrar
+        citas_paciente = [cita for cita in leer_citas() if cita[1] == pac[0]]
+        if citas_paciente:
+            messagebox.showwarning(
+                "Paciente con citas agendadas",
+                f"No se puede eliminar a {pac[0]} porque tiene {len(citas_paciente)} citas agendadas.",
+            )
+            return
+
         # Muestra una ventana emergente pidiendo confirmación ("Sí" o "No")
         if messagebox.askyesno("Eliminar paciente", f"¿Seguro que deseas eliminar a {pac[0]}?"):
             # AQUÍ CONECTAREMOS: eliminar_paciente(pac['codigo']) en pacientes.csv
