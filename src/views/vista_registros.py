@@ -250,10 +250,6 @@ def construir_vista_registros(contenedor_padre, al_actualizar_datos=None):
     entry_buscar_pac.bind("<KeyRelease>", renderizar_pacientes)
 
     # TARJETA 2 (DERECHA): NUEVO TERAPEUTA + TERAPEUTAS REGISTRADOS
-    #aqui continua eli
-
-
-
     AZUL = "#17699C"
     AZUL_HOVER = "#125680"
     PAD = 28  # margen interno de las tarjetas (en las capturas es ~28)

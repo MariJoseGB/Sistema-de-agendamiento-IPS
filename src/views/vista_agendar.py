@@ -334,5 +334,3 @@ def contruir_vista_agendar(contenedor_padre, al_ir_a_registros = None, al_guarda
     lbl_pie_agendar.pack(anchor = "w", pady = (0, 10))
 
     return vista
-
-
